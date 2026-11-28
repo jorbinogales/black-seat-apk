@@ -76,6 +76,10 @@ const messages = {
 };
 
 export interface ProfileScreenProps {
+  /** Signed-in person (app layer). Falls back to the demo user in Storybook. */
+  account?: { name: string; email: string };
+  /** Real sign-out (app layer). The app shell then takes the person to sign-in; without it the screen just goes to Welcome. */
+  onSignOut?: () => void | Promise<void>;
   /** Opens the logout confirmation sheet on mount (story 14). */
   signOutOpen?: boolean;
 }
@@ -88,7 +92,7 @@ function GroupLabel({ children }: { children: string }) {
   );
 }
 
-function ProfileContent({ signOutOpen, onLocaleChange }: ProfileScreenProps & { onLocaleChange: (l: Locale) => void }) {
+function ProfileContent({ signOutOpen, account = user, onSignOut, onLocaleChange }: ProfileScreenProps & { onLocaleChange: (l: Locale) => void }) {
   const t = useT(messages);
   const locale = useLocale();
   const toast = useToast();
@@ -100,6 +104,7 @@ function ProfileContent({ signOutOpen, onLocaleChange }: ProfileScreenProps & { 
   const appearance = inApp ? settings.mode : localAppearance;
   const setAppearance = inApp ? settings.setMode : setLocalAppearance;
   const [sheet, setSheet] = useState(Boolean(signOutOpen));
+  const [signingOut, setSigningOut] = useState(false);
   const icon = { color: 'inherit' } as const;
 
   return (
@@ -107,12 +112,12 @@ function ProfileContent({ signOutOpen, onLocaleChange }: ProfileScreenProps & { 
       <TopBar title={t.title} align="start" />
       <Box component="main" sx={{ display: 'flex', flexDirection: 'column' }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5, pt: 2, pb: 3, px: `${layout.gutter.mobile}px`, textAlign: 'center' }}>
-          <InitialsAvatar name={user.name} size="xl" />
+          <InitialsAvatar name={account.name} size="xl" />
           <Typography variant="h2" component="p" sx={{ mt: 2 }}>
-            {user.name}
+            {account.name}
           </Typography>
           <Typography variant="body2" sx={{ color: bs.text.secondary, overflowWrap: 'anywhere' }}>
-            {user.email}
+            {account.email}
           </Typography>
         </Box>
 
@@ -161,7 +166,21 @@ function ProfileContent({ signOutOpen, onLocaleChange }: ProfileScreenProps & { 
         disablePortal
         actions={
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%' }}>
-            <Button variant="destructive" fullWidth onClick={() => { setSheet(false); toast.show({ message: t.done, severity: 'neutral' }); nav.reset('welcome'); }}>
+            <Button
+              variant="destructive"
+              fullWidth
+              loading={signingOut}
+              onClick={() => {
+                if (!onSignOut) {
+                  setSheet(false);
+                  toast.show({ message: t.done, severity: 'neutral' });
+                  nav.reset('welcome');
+                  return;
+                }
+                setSigningOut(true);
+                Promise.resolve(onSignOut()).finally(() => setSigningOut(false));
+              }}
+            >
               {t.confirm}
             </Button>
             <Button variant="quiet" fullWidth onClick={() => setSheet(false)}>
@@ -175,7 +194,7 @@ function ProfileContent({ signOutOpen, onLocaleChange }: ProfileScreenProps & { 
 }
 
 /** Perfil (s69): avatar, account menu, language and appearance, help and logout, with the client BottomNav. */
-export function ProfileScreen({ signOutOpen }: ProfileScreenProps) {
+export function ProfileScreen({ signOutOpen, account, onSignOut }: ProfileScreenProps) {
   // The language selector flips the whole screen locally; it also follows the Storybook toolbar.
   const global = useLocale();
   const nav = useNav();
@@ -189,7 +208,7 @@ export function ProfileScreen({ signOutOpen }: ProfileScreenProps) {
   return (
     <LocaleProvider locale={locale}>
       <ToastProvider offsetBottom={80}>
-        <ProfileContent signOutOpen={signOutOpen} onLocaleChange={setLocale} />
+        <ProfileContent signOutOpen={signOutOpen} account={account} onSignOut={onSignOut} onLocaleChange={setLocale} />
       </ToastProvider>
     </LocaleProvider>
   );

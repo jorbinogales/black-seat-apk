@@ -20,7 +20,6 @@ import { PaymentMethodScreen } from '../screens/booking/PaymentMethodScreen/Paym
 import { PaymentMethodsScreen } from '../screens/profile/PaymentMethodsScreen/PaymentMethodsScreen';
 import { PickupAddressScreen } from '../screens/booking/PickupAddressScreen/PickupAddressScreen';
 import { PrivacyPolicyScreen } from '../screens/profile/PrivacyPolicyScreen/PrivacyPolicyScreen';
-import { ProfileScreen } from '../screens/profile/ProfileScreen/ProfileScreen';
 import { ReceiptScreen } from '../screens/booking/ReceiptScreen/ReceiptScreen';
 import { ReviewSummaryScreen } from '../screens/booking/ReviewSummaryScreen/ReviewSummaryScreen';
 import { ScheduleScreen } from '../screens/booking/ScheduleScreen/ScheduleScreen';
@@ -31,8 +30,8 @@ import { TrackOrderScreen } from '../screens/bookings/TrackOrderScreen/TrackOrde
 import { VideoCallScreen } from '../screens/messages/VideoCallScreen/VideoCallScreen';
 import { VoiceCallScreen } from '../screens/messages/VoiceCallScreen/VoiceCallScreen';
 import { WalletScreen } from '../screens/profile/WalletScreen/WalletScreen';
-import { YourProfileScreen } from '../screens/profile/YourProfileScreen/YourProfileScreen';
 import { findBooking } from '../screens/bookings/data';
+import { ProfileRoute, YourProfileRoute } from './connected';
 import type { ReactNode } from 'react';
 import type { Route } from './nav';
 
@@ -70,9 +69,9 @@ export const routesB: RouteTable = {
   'password-manager': () => <PasswordManagerScreen />,
   'payment-methods': () => <PaymentMethodsScreen />,
   'privacy-policy': () => <PrivacyPolicyScreen />,
-  profile: () => <ProfileScreen />,
+  profile: () => <ProfileRoute />,
   'top-up-success': () => <TopUpSuccessScreen />,
   'top-up-wallet': () => <TopUpWalletScreen />,
   'wallet': () => <WalletScreen />,
-  'your-profile': () => <YourProfileScreen />,
+  'your-profile': () => <YourProfileRoute />,
 };

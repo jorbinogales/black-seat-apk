@@ -1,5 +1,5 @@
 import Box from '@mui/material/Box';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '../i18n/locale';
 import { AppProviders, type ThemeMode } from '../theme/AppProviders';
 import { bs } from '../theme/theme';
@@ -9,6 +9,7 @@ import { conversations } from '../screens/messages/data';
 import { NavProvider, ShellNavContext, tabOf, useNav, type Nav, type Route } from './nav';
 import { ScreenSkeleton, skeletonFor } from './ScreenSkeleton';
 import { routes } from './routes';
+import { SessionProvider, useSession } from './session';
 import { SettingsProvider } from './settings';
 
 function read<T extends string>(key: string, fallback: T): T {
@@ -67,15 +68,24 @@ const column = { flex: 1, display: 'flex', flexDirection: 'column' } as const;
 
 function CurrentScreen() {
   const { route, depth, action, reset } = useNav();
-  // Splash doubles as the preloader: fonts ready + a minimum beat, then Welcome.
+  const { status } = useSession();
+  const mountedAt = useRef(performance.now());
+  // Splash doubles as the preloader: fonts ready + a minimum beat + the stored session resolved, then Home or Welcome.
   useEffect(() => {
-    if (route.name !== 'splash') return;
+    if (route.name !== 'splash' || status === 'loading') return;
     let alive = true;
-    Promise.all([document.fonts?.ready, new Promise((r) => setTimeout(r, MIN_SPLASH_MS))]).then(() => alive && reset('welcome'));
+    const wait = Math.max(0, MIN_SPLASH_MS - (performance.now() - mountedAt.current));
+    Promise.all([document.fonts?.ready, new Promise((r) => setTimeout(r, wait))]).then(() => alive && reset(status === 'authenticated' ? 'home' : 'welcome'));
     return () => {
       alive = false;
     };
-  }, [route, reset]);
+  }, [route, status, reset]);
+  // Signed out (or the session could not be refreshed): back to sign-in.
+  const prevStatus = useRef(status);
+  useEffect(() => {
+    if (prevStatus.current === 'authenticated' && status === 'anonymous') reset('sign-in');
+    prevStatus.current = status;
+  }, [status, reset]);
   return (
     <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', backgroundColor: bs.surface.canvas, color: bs.text.primary, overflowX: 'clip' }}>
       <AnimatePresence mode="wait" initial={false} custom={action} onExitComplete={() => scrollTo(0, 0)}>
@@ -102,11 +112,13 @@ export function App() {
     <SettingsProvider value={settings}>
       <AppProviders mode={mode} locale={locale}>
         <MotionConfig reducedMotion="user">
-          <NavProvider initial={{ name: 'splash' }}>
-            <ShellNavContext value>
-              <CurrentScreen />
-            </ShellNavContext>
-          </NavProvider>
+          <SessionProvider>
+            <NavProvider initial={{ name: 'splash' }}>
+              <ShellNavContext value>
+                <CurrentScreen />
+              </ShellNavContext>
+            </NavProvider>
+          </SessionProvider>
         </MotionConfig>
       </AppProviders>
     </SettingsProvider>

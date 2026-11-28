@@ -44,6 +44,10 @@ const messages = {
 };
 
 export interface SignInScreenProps {
+  /** Real submit (app layer). Without it the screen simulates a sign-in so its stories stay self-contained. */
+  onSubmit?: (values: { email: string; password: string }) => void | Promise<void>;
+  /** Failure other than wrong credentials (rate limit, offline...), shown above the form. */
+  alert?: { title?: string; message: string };
   defaultEmail?: string;
   defaultPassword?: string;
   /** Show validation as if the form had been submitted once. */
@@ -57,7 +61,7 @@ export interface SignInScreenProps {
 }
 
 /** Sign in: email + password, recovery link, Apple and Google. Validates locally on submit. */
-export function SignInScreen({ defaultEmail = '', defaultPassword = '', initialSubmitted = false, credentialsError = false, loading = false, onForgotPassword, onCreateAccount }: SignInScreenProps) {
+export function SignInScreen({ onSubmit, alert, defaultEmail = '', defaultPassword = '', initialSubmitted = false, credentialsError = false, loading = false, onForgotPassword, onCreateAccount }: SignInScreenProps) {
   const t = useT(messages);
   const nav = useNav();
   const [email, setEmail] = useState(defaultEmail);
@@ -73,8 +77,12 @@ export function SignInScreen({ defaultEmail = '', defaultPassword = '', initialS
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    if (!isEmail(email) || !password) return;
+    if (busy || !isEmail(email) || !password) return;
     setBusy(true);
+    if (onSubmit) {
+      Promise.resolve(onSubmit({ email: email.trim(), password })).finally(() => setBusy(false));
+      return;
+    }
     timer.current = window.setTimeout(() => {
       setBusy(false);
       nav.reset('home');
@@ -87,6 +95,11 @@ export function SignInScreen({ defaultEmail = '', defaultPassword = '', initialS
         <Wordmark size="sm" withMark />
         <AuthHeading title={t.title} subtitle={t.subtitle} />
         <Box component="form" noValidate onSubmit={submit} sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+          {alert && (
+            <InlineAlert severity="error" title={alert.title}>
+              {alert.message}
+            </InlineAlert>
+          )}
           {credentialsError && (
             <InlineAlert severity="error" title={t.credentialsTitle}>
               {t.credentials}

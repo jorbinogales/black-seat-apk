@@ -6,6 +6,7 @@ import { Link } from '../../../components/actions/Link/Link';
 import { EmailField } from '../../../components/fields/EmailField/EmailField';
 import { PasswordField } from '../../../components/fields/PasswordField/PasswordField';
 import { TextField } from '../../../components/fields/TextField/TextField';
+import { InlineAlert } from '../../../components/feedback/InlineAlert/InlineAlert';
 import { Checkbox } from '../../../components/selection/Checkbox/Checkbox';
 import { useNav } from '../../../app/nav';
 import { useT } from '../../../i18n/locale';
@@ -17,7 +18,7 @@ const messages = {
     title: 'Crea tu cuenta',
     name: 'Nombre completo',
     password: 'Contraseña',
-    passwordHint: 'Mínimo 8 caracteres.',
+    passwordHint: 'Mínimo 10 caracteres.',
     terms: 'Acepto los',
     termsLink: 'Términos y condiciones',
     and: 'y la',
@@ -27,7 +28,7 @@ const messages = {
     signIn: 'Inicia sesión',
     nameRequired: 'Escribe tu nombre.',
     emailInvalid: 'Escribe un correo válido, por ejemplo nombre@correo.com.',
-    passwordShort: 'La contraseña necesita al menos 8 caracteres.',
+    passwordShort: 'La contraseña necesita al menos 10 caracteres.',
     termsRequired: 'Debes aceptar los términos para crear tu cuenta.',
     verb: 'regístrate',
   },
@@ -35,7 +36,7 @@ const messages = {
     title: 'Create your account',
     name: 'Full name',
     password: 'Password',
-    passwordHint: 'At least 8 characters.',
+    passwordHint: 'At least 10 characters.',
     terms: 'I accept the',
     termsLink: 'Terms and conditions',
     and: 'and the',
@@ -45,13 +46,19 @@ const messages = {
     signIn: 'Sign in',
     nameRequired: 'Enter your name.',
     emailInvalid: 'Enter a valid email, for example name@email.com.',
-    passwordShort: 'Your password needs at least 8 characters.',
+    passwordShort: 'Your password needs at least 10 characters.',
     termsRequired: 'You must accept the terms to create your account.',
     verb: 'sign up',
   },
 };
 
 export interface SignUpScreenProps {
+  /** Real submit (app layer). Without it the screen simulates the flow so its stories stay self-contained. */
+  onSubmit?: (values: { name: string; email: string; password: string }) => void | Promise<void>;
+  /** Server-side rejections to show on the fields (duplicate email, name without surname...). */
+  fieldErrors?: Partial<Record<'name' | 'email' | 'password', string>>;
+  /** Failure that is not about one field (rate limit, offline...), shown above the form. */
+  alert?: { title?: string; message: string };
   defaultName?: string;
   defaultEmail?: string;
   defaultPassword?: string;
@@ -62,7 +69,7 @@ export interface SignUpScreenProps {
 }
 
 /** Create account: name, email, password, terms, social sign-up. */
-export function SignUpScreen({ defaultName = '', defaultEmail = '', defaultPassword = '', defaultAccepted = false, initialSubmitted = false, loading = false, onSignIn }: SignUpScreenProps) {
+export function SignUpScreen({ onSubmit, fieldErrors, alert, defaultName = '', defaultEmail = '', defaultPassword = '', defaultAccepted = false, initialSubmitted = false, loading = false, onSignIn }: SignUpScreenProps) {
   const t = useT(messages);
   const nav = useNav();
   const [name, setName] = useState(defaultName);
@@ -75,9 +82,9 @@ export function SignUpScreen({ defaultName = '', defaultEmail = '', defaultPassw
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const errors = {
-    name: submitted && !name.trim() ? t.nameRequired : undefined,
-    email: submitted && !isEmail(email) ? t.emailInvalid : undefined,
-    password: submitted && password.length < 8 ? t.passwordShort : undefined,
+    name: (submitted && !name.trim() ? t.nameRequired : undefined) ?? fieldErrors?.name,
+    email: (submitted && !isEmail(email) ? t.emailInvalid : undefined) ?? fieldErrors?.email,
+    password: (submitted && password.length < 10 ? t.passwordShort : undefined) ?? fieldErrors?.password,
     terms: submitted && !accepted ? t.termsRequired : undefined,
   };
 
@@ -90,8 +97,12 @@ export function SignUpScreen({ defaultName = '', defaultEmail = '', defaultPassw
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    if (!name.trim() || !isEmail(email) || password.length < 8 || !accepted) return;
+    if (busy || !name.trim() || !isEmail(email) || password.length < 10 || !accepted) return;
     setBusy(true);
+    if (onSubmit) {
+      Promise.resolve(onSubmit({ name: name.trim(), email: email.trim(), password })).finally(() => setBusy(false));
+      return;
+    }
     timer.current = window.setTimeout(() => {
       setBusy(false);
       nav.go('verify-code');
@@ -103,6 +114,11 @@ export function SignUpScreen({ defaultName = '', defaultEmail = '', defaultPassw
       <ScreenBody noTopBar sx={{ gap: 7 }}>
         <AuthHeading title={t.title} />
         <Box component="form" noValidate onSubmit={submit} sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+          {alert && (
+            <InlineAlert severity="error" title={alert.title}>
+              {alert.message}
+            </InlineAlert>
+          )}
           <TextField label={t.name} value={name} onChange={(e) => setName(e.target.value)} error={errors.name} autoComplete="name" />
           <EmailField value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
           <PasswordField label={t.password} purpose="new" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} helperText={t.passwordHint} />

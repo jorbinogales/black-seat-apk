@@ -22,12 +22,11 @@ import { ResultsScreen } from '../screens/home/ResultsScreen/ResultsScreen';
 import { SavedScreen } from '../screens/home/SavedScreen/SavedScreen';
 import { SearchScreen } from '../screens/home/SearchScreen/SearchScreen';
 import { ServiceDetailScreen } from '../screens/service/ServiceDetailScreen/ServiceDetailScreen';
-import { SignInScreen } from '../screens/access/SignInScreen/SignInScreen';
-import { SignUpScreen } from '../screens/access/SignUpScreen/SignUpScreen';
 import { SplashScreen } from '../screens/access/SplashScreen/SplashScreen';
 import { VerifyCodeScreen } from '../screens/access/VerifyCodeScreen/VerifyCodeScreen';
 import { WelcomeScreen } from '../screens/access/WelcomeScreen/WelcomeScreen';
 import { WriteReviewScreen } from '../screens/service/WriteReviewScreen/WriteReviewScreen';
+import { SignInRoute, SignUpRoute } from './connected';
 import type { ReactNode } from 'react';
 import type { Route } from './nav';
 import type { ServiceCategoryId } from '../domain/booking';
@@ -43,8 +42,8 @@ export const routesA: RouteTable = {
   'new-password': () => <NewPasswordScreen />,
   'notification-permission': () => <NotificationPermissionScreen />,
   'onboarding': () => <OnboardingScreen />,
-  'sign-in': () => <SignInScreen />,
-  'sign-up': () => <SignUpScreen />,
+  'sign-in': () => <SignInRoute />,
+  'sign-up': () => <SignUpRoute />,
   'splash': () => <SplashScreen />,
   'verify-code': () => <VerifyCodeScreen />,
   'welcome': () => <WelcomeScreen />,

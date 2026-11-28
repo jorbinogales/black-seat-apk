@@ -3,3 +3,7 @@ storybook-static
 dist
 *.log
 release/
+
+# Local API config (VITE_API_KEY lives here, never committed)
+.env.local
+.env.*.local

@@ -1,9 +1,11 @@
 {
-  "name": "black-six-design-system",
+  "name": "black-seat-apk",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
     "typecheck": "tsc -b",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
@@ -17,6 +19,7 @@
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
     "@mui/x-date-pickers": "^9.18.0",
+    "capacitor-secure-storage-plugin": "^0.14.2",
     "dayjs": "^1.11.23",
     "motion": "^14.14.0",
     "react": "^19.3.1",
