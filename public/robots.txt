@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /
+# Preview con datos de ejemplo. Quitar este bloqueo al publicar en el dominio oficial.
