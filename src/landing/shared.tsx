@@ -19,7 +19,8 @@ export const APP = './prototype.html';
 export const units: BusinessUnit[] = ['detailing', 'towing', 'personal-washing'];
 export const unitPage: Record<BusinessUnit, string> = { detailing: './detailing.html', towing: './towing.html', 'personal-washing': './personal-washing.html' };
 export const HOME = './index.html';
-export type Page = 'home' | BusinessUnit;
+export const VIP = './vip.html';
+export type Page = 'home' | 'vip' | BusinessUnit;
 
 /* ─────────────── Tipografía de póster (flyers de Black Seat) ─────────────── */
 
@@ -104,13 +105,13 @@ function Header({ page, locale, setLocale }: { page: Page; locale: Locale; setLo
                 </Box>
               );
             })}
-            <Box component="a" href={`${HOME}#vip`} sx={{ ...linkSx, color: bs.text.secondary, '&:hover': { color: bs.text.primary } }}>
+            <Box component="a" href={VIP} aria-current={page === 'vip' ? 'page' : undefined} sx={{ ...linkSx, color: page === 'vip' ? bs.text.primary : bs.text.secondary, boxShadow: page === 'vip' ? `inset 0 -2px 0 ${bs.text.primary}` : 'none', '&:hover': { color: bs.text.primary } }}>
               {t.vip}
             </Box>
           </Box>
           <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 3 }}>
             <LanguageSelect size="sm" value={locale} onChange={setLocale} />
-            <Button size="sm" variant="secondary" href={page === 'home' ? APP : `${APP}#/c/unit/${page}`} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
+            <Button size="sm" variant="secondary" href={page === 'home' || page === 'vip' ? APP : `${APP}#/c/unit/${page}`} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
               {t.book}
             </Button>
           </Box>
@@ -122,6 +123,9 @@ function Header({ page, locale, setLocale }: { page: Page; locale: Locale; setLo
               {unitMeta[u].name}
             </Box>
           ))}
+          <Box component="a" href={VIP} aria-current={page === 'vip' ? 'page' : undefined} sx={{ ...linkSx, flexShrink: 0, color: page === 'vip' ? bs.text.primary : bs.text.secondary, boxShadow: page === 'vip' ? `inset 0 -2px 0 ${bs.text.primary}` : 'none' }}>
+            {t.vip}
+          </Box>
         </Box>
       </Box>
     </SchemeScope>
@@ -167,7 +171,7 @@ export function SiteFooter({ title, cta, ctaHref }: { title: string; cta: string
               <Box component="ul" sx={{ listStyle: 'none', m: 0, mt: 2, p: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
                 {[
                   [HOME, t.home],
-                  [`${HOME}#vip`, 'VIP'],
+                  [VIP, 'VIP'],
                   [`${HOME}#zona`, t.area],
                   [`${HOME}#faq`, t.faq],
                   [APP, t.app],

@@ -11,7 +11,7 @@ export default defineConfig({
   build: {
     outDir: 'dist-prototype',
     rollupOptions: {
-      input: { index: 'index.html', detailing: 'detailing.html', towing: 'towing.html', 'personal-washing': 'personal-washing.html', prototype: 'prototype.html' },
+      input: { index: 'index.html', detailing: 'detailing.html', towing: 'towing.html', 'personal-washing': 'personal-washing.html', vip: 'vip.html', prototype: 'prototype.html' },
     },
   },
 })

@@ -28,7 +28,7 @@ import { layout, transition } from '../theme/tokens';
 import { unitContent } from './content';
 import { Gallery } from './Gallery';
 import { photos } from './photos';
-import { APP, Band, Eyebrow, gutters, poster, PosterTitle, SiteFooter, SiteShell, Stripes, unitPage, units } from './shared';
+import { APP, Band, Eyebrow, gutters, poster, PosterTitle, SiteFooter, SiteShell, Stripes, unitPage, units, VIP } from './shared';
 
 const messages = {
   es: {
@@ -61,6 +61,7 @@ const messages = {
     vipLead: 'Para los que no quieren esperar.',
     perMonth: 'al mes',
     vipCta: 'Hacerme VIP',
+    vipMore: 'Ver beneficios y ahorro',
     areaTitle: 'Dónde trabajamos',
     areaNow: 'Hoy',
     areaNowList: ['Charlotte y alrededores', 'Raleigh y alrededores', 'Patios de Copart e IAA en Carolina del Norte'],
@@ -107,6 +108,7 @@ const messages = {
     vipLead: "For those who don't want to wait.",
     perMonth: 'per month',
     vipCta: 'Go VIP',
+    vipMore: 'See perks and savings',
     areaTitle: 'Where we work',
     areaNow: 'Today',
     areaNowList: ['Charlotte area', 'Raleigh area', 'Copart and IAA yards in North Carolina'],
@@ -310,8 +312,11 @@ function Vip() {
             <Price amount={vipPlans.monthly} size="xl" />
             <Typography sx={{ color: bs.text.secondary }}>{t.perMonth}</Typography>
           </Box>
-          <Box>
+          <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
             <Button href={`${APP}#/c/vip`}>{t.vipCta}</Button>
+            <Button variant="secondary" href={VIP}>
+              {t.vipMore}
+            </Button>
           </Box>
         </Box>
         <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, borderTop: `1px solid ${bs.border.subtle}` }}>
