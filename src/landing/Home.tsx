@@ -26,6 +26,8 @@ import { SchemeScope } from '../theme/SchemeScope';
 import { bs } from '../theme/theme';
 import { layout, transition } from '../theme/tokens';
 import { unitContent } from './content';
+import { Gallery } from './Gallery';
+import { photos } from './photos';
 import { APP, Band, Eyebrow, gutters, poster, PosterTitle, SiteFooter, SiteShell, Stripes, unitPage, units } from './shared';
 
 const messages = {
@@ -46,6 +48,9 @@ const messages = {
       ['Sabes en qué va', 'Tu reserva muestra si está confirmada, quién va y si está pagada.'],
       ['Inglés y español', 'La app, los mensajes y el equipo hablan los dos idiomas.'],
     ],
+    workTitle: 'Hecho en nuestro taller',
+    workLead: 'Autos que pasaron por Black Seat. Fotos reales, tomadas en el taller.',
+    workCta: 'Ver Detailing',
     howTitle: 'Cómo funciona',
     how: [
       ['Elige', 'Detailing, Towing o Personal Washing, y el paquete que necesitas.'],
@@ -89,6 +94,9 @@ const messages = {
       ['Know where it stands', 'Your booking shows whether it is confirmed, who is coming and whether it is paid.'],
       ['English and Spanish', 'The app, the messages and the crew speak both languages.'],
     ],
+    workTitle: 'Made in our shop',
+    workLead: 'Cars that went through Black Seat. Real photos, taken in the shop.',
+    workCta: 'See Detailing',
     howTitle: 'How it works',
     how: [
       ['Pick', 'Detailing, Towing or Personal Washing, and the package you need.'],
@@ -244,6 +252,25 @@ function Why() {
   );
 }
 
+/** Proof from the shop: four real Detailing photos and a link to the Detailing landing. */
+function Work() {
+  const t = useT(messages);
+  return (
+    <Band aria-labelledby="h-work">
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { md: 'flex-end' }, gap: 4, mb: { xs: 6, md: 10 } }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, maxWidth: 640 }}>
+          <PosterTitle id="h-work">{t.workTitle}</PosterTitle>
+          <Typography sx={{ color: bs.text.secondary, fontSize: '1.125rem' }}>{t.workLead}</Typography>
+        </Box>
+        <Button variant="secondary" href={unitPage.detailing} endIcon={<ArrowForwardRounded />} sx={{ alignSelf: { xs: 'flex-start', md: 'auto' }, flexShrink: 0 }}>
+          {t.workCta}
+        </Button>
+      </Box>
+      <Gallery items={[photos.tesla, photos.denali, photos.pulidora, photos.c10]} label="h-work" columns={4} />
+    </Band>
+  );
+}
+
 function HowItWorks() {
   const t = useT(messages);
   return (
@@ -368,6 +395,7 @@ function HomeContent() {
         <Hero />
         <Units />
         <Why />
+        <Work />
         <HowItWorks />
         <Vip />
         <Area />

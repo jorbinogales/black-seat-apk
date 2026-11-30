@@ -16,7 +16,7 @@ import { useT } from '../../i18n/locale';
 import { InverseSurface, SchemeScope } from '../../theme/SchemeScope';
 import { bs } from '../../theme/theme';
 import { layout, radius } from '../../theme/tokens';
-import { fromPrice, me, TODAY_ISO, vipPlans } from '../data';
+import { fromPrice, me, TODAY_ISO, unitPhoto, vipPlans } from '../data';
 import { useProto } from '../store';
 import { posterType } from './shared';
 import { ClientNav } from './ClientNav';
@@ -105,6 +105,7 @@ export function HomeScreen() {
               <Box component="li" key={u}>
                 <BusinessUnitCard
                   unit={u}
+                  photoSrc={unitPhoto[u]}
                   fromPrice={fromPrice(u)}
                   onSelect={() => {
                     startBooking(u);

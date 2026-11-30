@@ -351,3 +351,6 @@ export const vipBenefits: { title: Localized; detail: Localized; icon: 'priority
   { icon: 'bins', title: { es: 'Botes de basura cada mes', en: 'Trash bins every month' }, detail: { es: 'Una limpieza mensual incluida.', en: 'One monthly cleaning included.' } },
   { icon: 'reschedule', title: { es: 'Cambios sin costo', en: 'Free changes' }, detail: { es: 'Reprograma hasta 2 horas antes.', en: 'Reschedule up to 2 hours ahead.' } },
 ];
+
+/** Unit photos available so far (Black Seat's own shop photos in public/img). Others use the DS fallback. */
+export const unitPhoto: Partial<Record<BusinessUnit, string>> = { detailing: './img/detailing-tesla-480.webp' };

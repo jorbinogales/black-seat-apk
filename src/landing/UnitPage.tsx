@@ -18,6 +18,9 @@ import { bs } from '../theme/theme';
 import { layout, radius, transition } from '../theme/tokens';
 import { unitContent } from './content';
 import { Faq } from './Home';
+import { Gallery } from './Gallery';
+import { Photo } from './Photo';
+import { gallery, photos } from './photos';
 import { APP, Band, Eyebrow, gutters, HOME, poster, PosterTitle, SiteFooter, SiteShell, Stripes, unitPage, units } from './shared';
 
 const messages = {
@@ -43,6 +46,8 @@ const messages = {
     otherTitle: 'También en Black Seat',
     explore: (n: string) => `Conocer ${n}`,
     closeTitle: (n: string) => `Reserva ${n} en menos de un minuto`,
+    workTitle: 'Trabajo reciente',
+    workLead: 'Fotos reales de nuestro taller: así salen los autos de Black Seat.',
   },
   en: {
     home: 'Black Seat',
@@ -66,6 +71,8 @@ const messages = {
     otherTitle: 'Also at Black Seat',
     explore: (n: string) => `Explore ${n}`,
     closeTitle: (n: string) => `Book ${n} in under a minute`,
+    workTitle: 'Recent work',
+    workLead: 'Real photos from our shop: this is how cars leave Black Seat.',
   },
 };
 
@@ -74,15 +81,40 @@ function Hero({ unit }: { unit: BusinessUnit }) {
   const locale = useLocale();
   const c = unitContent[unit];
   const Icon = unitIcon[unit];
+  // Only Detailing has its own photography so far: it becomes the hero background.
+  const photo = unit === 'detailing' ? photos.hero : null;
+  const fade = (pct: number) => `color-mix(in srgb, ${bs.surface.canvas} ${pct}%, transparent)`;
   return (
     <SchemeScope scheme="dark">
-      <Box component="section" aria-labelledby="h-hero" sx={{ backgroundColor: bs.surface.canvas, color: bs.text.primary }}>
-        <Box sx={{ maxWidth: layout.maxWidth.wide, mx: 'auto', px: gutters, pt: { xs: 8, md: 12 }, pb: { xs: 10, md: 14 } }}>
+      <Box component="section" aria-labelledby="h-hero" sx={{ position: 'relative', overflow: 'hidden', backgroundColor: bs.surface.canvas, color: bs.text.primary }}>
+        {photo && (
+          <>
+            <Photo
+              photo={photo}
+              priority
+              sizes="(min-width: 900px) 55vw, 100vw"
+              sx={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: { xs: '100%', md: '55%' } }}
+            />
+            {/* Scrims keep every line of text above 4.5:1: full veil on phones, left-to-right fade on desktop */}
+            <Box
+              aria-hidden
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                background: {
+                  xs: `linear-gradient(180deg, ${fade(55)} 0%, ${fade(78)} 45%, ${fade(96)} 100%)`,
+                  md: `linear-gradient(90deg, ${bs.surface.canvas} 45%, ${fade(70)} 62%, ${fade(15)} 85%), linear-gradient(0deg, ${bs.surface.canvas} 0%, transparent 30%)`,
+                },
+              }}
+            />
+          </>
+        )}
+        <Box sx={{ position: 'relative', maxWidth: layout.maxWidth.wide, mx: 'auto', px: gutters, pt: { xs: 8, md: 12 }, pb: { xs: 10, md: 14 } }}>
           <Box component="a" href={`${HOME}#servicios`} sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.5, minHeight: 44, color: bs.text.secondary, textDecoration: 'none', fontWeight: 600, '&:hover': { color: bs.text.primary }, '&:focus-visible': { outline: `2px solid ${bs.focus.ring}`, outlineOffset: 4, borderRadius: '4px' } }}>
             <ArrowBackRounded aria-hidden sx={{ fontSize: 18 }} />
             {t.back}
           </Box>
-          <Box sx={{ mt: { xs: 6, md: 10 }, display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,7fr) minmax(0,5fr)' }, gap: { xs: 8, md: 12 }, alignItems: 'end' }}>
+          <Box sx={{ mt: { xs: 6, md: 10 }, display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: photo ? 'minmax(0,1fr)' : 'minmax(0,7fr) minmax(0,5fr)' }, maxWidth: photo ? { md: 620 } : undefined, gap: { xs: 8, md: photo ? 8 : 12 }, alignItems: 'end' }}>
             <Box>
               <Icon aria-hidden sx={{ fontSize: { xs: 40, md: 56 }, mb: 3 }} />
               <Typography id="h-hero" component="h1" sx={poster('clamp(4rem, 18vw, 6rem)', 'clamp(7rem, 11vw, 10rem)')}>
@@ -200,6 +232,20 @@ function Packages({ unit }: { unit: BusinessUnit }) {
           </Box>
         ))}
       </Box>
+    </Band>
+  );
+}
+
+/** Detailing only: recent work from Black Seat's own shop. Scroll-snap row on phones, 3-column grid on desktop. */
+function Work() {
+  const t = useT(messages);
+  return (
+    <Band aria-labelledby="h-work" sx={{ pt: { xs: 4, md: 6 } }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,7fr) minmax(0,5fr)' }, gap: { xs: 3, md: 12 }, alignItems: 'end', mb: { xs: 6, md: 10 } }}>
+        <PosterTitle id="h-work">{t.workTitle}</PosterTitle>
+        <Typography sx={{ color: bs.text.secondary, maxWidth: 420 }}>{t.workLead}</Typography>
+      </Box>
+      <Gallery items={gallery} label="h-work" columns={3} />
     </Band>
   );
 }
@@ -361,6 +407,7 @@ function UnitContent({ unit }: { unit: BusinessUnit }) {
       <Box component="main" id="main">
         <Hero unit={unit} />
         <Packages unit={unit} />
+        {unit === 'detailing' && <Work />}
         <Steps unit={unit} />
         <Details unit={unit} />
         <Faq title={t.faqTitle} items={c.faqs.map((f) => [f.q[locale], f.a[locale]] as [string, string])} />

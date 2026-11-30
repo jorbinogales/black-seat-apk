@@ -16,7 +16,7 @@ import { Media } from '../../components/layout/Media/Media';
 import { unitMeta, type BusinessUnit } from '../../domain/units';
 import { useLocale, useT } from '../../i18n/locale';
 import { bs } from '../../theme/theme';
-import { center, getPackage, packagesFor, professionals, unitCopy, unitHours } from '../data';
+import { center, getPackage, packagesFor, professionals, unitCopy, unitHours, unitPhoto } from '../data';
 import { useProto } from '../store';
 import { BlockTitle, FlowTopBar, ScreenBody, ScreenRoot, TotalSummary } from './shared';
 
@@ -69,7 +69,7 @@ export function UnitScreen({ unit }: { unit: BusinessUnit }) {
       <FlowTopBar title={unitMeta[unit].name} step={0} />
       <ScreenBody gap={7}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <Media alt={unitMeta[unit].name} unit={unit} ratio="16:9" radius="lg" topStart={<Tag tone="inverse" size="sm" label={t.place[copy.place]} />} />
+          <Media src={unitPhoto[unit]} alt={unitMeta[unit].name} unit={unit} ratio="16:9" radius="lg" topStart={<Tag tone="inverse" size="sm" label={t.place[copy.place]} />} />
           <Typography variant="body1" sx={{ color: bs.text.secondary }}>
             {copy.description[locale]}
           </Typography>
