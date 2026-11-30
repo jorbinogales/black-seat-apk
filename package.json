@@ -9,7 +9,9 @@
     "build-storybook": "storybook build",
     "prototype": "vite --open /prototype.html",
     "build:prototype": "vite build",
-    "dev": "vite"
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -33,5 +35,8 @@
     "storybook": "^10.6.8",
     "typescript": "~7.0.2",
     "vite": "^8.3.8"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
