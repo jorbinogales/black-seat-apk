@@ -56,6 +56,8 @@ export function NavProvider({ initial, children }: { initial: Route; children: R
       if ((history.state?.depth ?? 0) > 0) return history.back(), true;
       // At a tab root other than Inicio, back goes to Inicio; only Inicio (or a pre-login root) leaves the app.
       const name = routeRef.current.name;
+      // Paying a booking is a stack root (going back must not return to Resumen): back leaves it for Mis reservas.
+      if (name === 'booking-payment') return resetRef.current('bookings'), true;
       if (tabOf[name] && name !== 'home') return resetRef.current('home'), true;
       return false;
     };

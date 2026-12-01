@@ -2,13 +2,17 @@
  * Data shared by the booking flow screens. Andrea Salcedo books Detailing Premium for her RAV4;
  * the result is BS-24117 (see `src/mocks/bookings.ts`). Everything here is read-only mock content.
  */
-import type { BookingDetail, CustomerAddress, Localized, Vehicle } from '../../domain/booking';
+import dayjs from 'dayjs';
+import type { BookingDetail, CustomerAddress, Localized, ServicePackage, Vehicle } from '../../domain/booking';
 import type { Locale } from '../../i18n/locale';
 import { getBookingDetail } from '../../mocks/bookings';
 import { getCenter, getPackage, getPaymentMethod, getYard, mockToday } from '../../mocks/catalog';
 import { addressesOf, currentCustomerId, getAddress, getVehicle, vehicles } from '../../mocks/people';
 
+/** The mock calendar's "today" (stories). The app uses the real day: see `useToday`. */
 export const TODAY = mockToday;
+/** Real today in the app (the API rejects past dates), the mock day in Storybook where navigation is inert. */
+export const todayFor = (inApp: boolean) => (inApp ? dayjs().startOf('day') : TODAY);
 /** The booking the main flow ends in. */
 export const FLOW_BOOKING_ID = 'BS-24117';
 /** The Towing variant of the flow ends in this booking. */
@@ -65,13 +69,13 @@ export type FlowParams = Record<string, string>;
  * (package, vehicle, day and time, mode, address, payment method, auction data). Keeps Resumen, Confirmación
  * and the payment total consistent without a store: the choices travel in the route params.
  */
-export function flowBooking(p: FlowParams = {}): BookingDetail {
+export function flowBooking(p: FlowParams = {}, findPackage: (id: string) => ServicePackage | undefined = getPackage): BookingDetail {
   const unit = p.unit === 'towing' || p.unit === 'personal-washing' ? p.unit : 'detailing';
   const base = getBookingDetail(unit === 'towing' ? TOWING_BOOKING_ID : unit === 'personal-washing' ? 'BS-24118' : FLOW_BOOKING_ID);
   let b: BookingDetail = { ...base };
   if (unit === 'personal-washing') b = { ...b, status: 'pending_confirmation', assignee: undefined, assignment: { status: 'unassigned' } };
 
-  const pkg = p.packageId ? getPackage(p.packageId) : undefined;
+  const pkg = p.packageId ? findPackage(p.packageId) : undefined;
   if (pkg && pkg.unit === unit) {
     const lines = [{ label: { es: `Paquete ${pkg.name.es}`, en: `${pkg.name.en} package` }, amount: pkg.price }, ...base.lines.slice(1)];
     b = { ...b, packageId: pkg.id, package: pkg, lines, total: lines.reduce((s, l) => s + (l.kind === 'discount' ? -l.amount : l.kind === 'free' ? 0 : l.amount), 0) };
@@ -86,7 +90,7 @@ export function flowBooking(p: FlowParams = {}): BookingDetail {
   if (p.methodId) {
     const method = getPaymentMethod(p.methodId);
     const online = method.kind === 'card' || method.kind === 'apple-pay';
-    b = { ...b, paymentMethod: method, payment: { status: online ? 'paid' : 'pending', methodId: method.id, reference: online ? 'PAY-5C71MQ' : undefined } };
+    b = { ...b, paymentMethod: { ...method, detail: undefined }, payment: { status: online ? 'paid' : 'pending', methodId: method.id, reference: online ? 'PAY-5C71MQ' : undefined } };
   }
   if (unit === 'towing' && p.lot && p.code && p.yardId) {
     b = { ...b, auction: { auction: p.auction === 'iaa' ? 'iaa' : 'copart', yardId: p.yardId, lot: p.lot, code: p.code }, yard: getYard(p.yardId) };

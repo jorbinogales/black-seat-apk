@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import { useState } from 'react';
 import { useNav } from '../../app/nav';
 import { Button } from '../../components/actions/Button/Button';
+import { InlineAlert } from '../../components/feedback/InlineAlert/InlineAlert';
 import { SkeletonCard, SkeletonGroup } from '../../components/feedback/Skeleton/Skeleton';
 import { BottomNav } from '../../components/navigation/BottomNav/BottomNav';
 import { TabPanel, Tabs } from '../../components/navigation/Tabs/Tabs';
@@ -22,6 +23,9 @@ const messages = {
     completed: 'Completadas',
     cancelled: 'Canceladas',
     loading: 'Cargando tus reservas',
+    errorTitle: 'No pudimos cargar tus reservas',
+    errorBody: 'Revisa tu conexión e inténtalo de nuevo.',
+    retry: 'Reintentar',
     empty: {
       active: { title: 'No tienes reservas activas', body: 'Cuando reserves un servicio lo verás aquí para seguirlo o cancelarlo.', cta: 'Reservar un servicio' },
       completed: { title: 'Aún no hay reservas completadas', body: 'Tus servicios terminados aparecerán aquí con su recibo y tu reseña.' },
@@ -35,6 +39,9 @@ const messages = {
     completed: 'Completed',
     cancelled: 'Cancelled',
     loading: 'Loading your bookings',
+    errorTitle: "We couldn't load your bookings",
+    errorBody: 'Check your connection and try again.',
+    retry: 'Try again',
     empty: {
       active: { title: 'You have no active bookings', body: 'When you book a service you will see it here to track or cancel it.', cta: 'Book a service' },
       completed: { title: 'No completed bookings yet', body: 'Your finished services will show up here with their receipt and your review.' },
@@ -43,16 +50,22 @@ const messages = {
   },
 };
 
+export type BookingsData = Record<BookingsTab, BookingDetail[]>;
+
 export interface BookingsListProps {
   initialTab?: BookingsTab;
-  state?: 'default' | 'loading' | 'empty';
+  state?: 'default' | 'loading' | 'empty' | 'error';
+  /** The bookings per tab. Defaults to the mock history of the stories; the app passes the API's. */
+  bookings?: BookingsData;
+  /** Retry of the `error` state. */
+  onRetry?: () => void;
 }
 
 const tabRoute: Record<BookingsTab, string> = { active: 'bookings', completed: 'completed-bookings', cancelled: 'cancelled-bookings' };
-const data = { active: activeBookings, completed: completedBookings, cancelled: cancelledBookings };
+const mockData: BookingsData = { active: activeBookings, completed: completedBookings, cancelled: cancelledBookings };
 
 /** Shared body of the three "Mis reservas" screens: top bar, status tabs, booking cards (or skeleton / empty state) and the client BottomNav. */
-export function BookingsList({ initialTab = 'active', state = 'default' }: BookingsListProps) {
+export function BookingsList({ initialTab = 'active', state = 'default', bookings: data = mockData, onRetry }: BookingsListProps) {
   const t = useT(messages);
   const nav = useNav();
   const [navTab, setNavTab] = useState('bookings');
@@ -76,7 +89,24 @@ export function BookingsList({ initialTab = 'active', state = 'default' }: Booki
         </SkeletonGroup>
       );
     }
-    if (state === 'empty') {
+    if (state === 'error') {
+      return (
+        <InlineAlert
+          severity="error"
+          title={t.errorTitle}
+          action={
+            onRetry && (
+              <Button variant="quiet" size="sm" onClick={onRetry}>
+                {t.retry}
+              </Button>
+            )
+          }
+        >
+          {t.errorBody}
+        </InlineAlert>
+      );
+    }
+    if (state === 'empty' || data[value].length === 0) {
       const e = t.empty[value];
       return <NoItemsState layout="inline" title={e.title} description={e.body} primaryAction={'cta' in e ? <Button onClick={() => nav.go('explore')}>{e.cta}</Button> : undefined} />;
     }
@@ -88,10 +118,10 @@ export function BookingsList({ initialTab = 'active', state = 'default' }: Booki
               booking={b}
               tab={value}
               rating={reviewedRatings[b.id]}
-              onTrack={() => nav.go('track-order', { bookingId: b.id })}
-              onCancel={() => nav.go('cancel-booking', { bookingId: b.id })}
-              onReview={() => nav.go('write-review', { bookingId: b.id })}
-              onReceipt={() => nav.go('receipt', { bookingId: b.id })}
+              onTrack={() => nav.go('track-order', { bookingId: b.serverId ?? b.id })}
+              onCancel={() => nav.go('cancel-booking', { bookingId: b.serverId ?? b.id })}
+              onReview={() => nav.go('write-review', { bookingId: b.serverId ?? b.id })}
+              onReceipt={() => nav.go('receipt', { bookingId: b.serverId ?? b.id })}
               onRebook={() => rebook(b)}
             />
           </li>
@@ -110,7 +140,7 @@ export function BookingsList({ initialTab = 'active', state = 'default' }: Booki
           value={tab}
           onChange={changeTab}
           items={[
-            { value: 'active', label: t.active, count: state === 'default' ? activeBookings.length : undefined },
+            { value: 'active', label: t.active, count: state === 'default' ? data.active.length : undefined },
             { value: 'completed', label: t.completed },
             { value: 'cancelled', label: t.cancelled },
           ]}

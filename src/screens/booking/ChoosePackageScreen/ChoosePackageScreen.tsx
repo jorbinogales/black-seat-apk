@@ -1,12 +1,14 @@
 import Box from '@mui/material/Box';
 import { useState } from 'react';
+import { useCatalog } from '../../../app/catalog';
 import { useNav } from '../../../app/nav';
 import { BottomActionBar } from '../../../components/actions/BottomActionBar/BottomActionBar';
 import { Button } from '../../../components/actions/Button/Button';
 import { Tag } from '../../../components/data-display/Tag/Tag';
+import { InlineAlert } from '../../../components/feedback/InlineAlert/InlineAlert';
+import { SkeletonCard, SkeletonGroup } from '../../../components/feedback/Skeleton/Skeleton';
 import { useLocale, useT } from '../../../i18n/locale';
 import { PackageCard } from '../../../blacksix/PackageCard/PackageCard';
-import { getPackagesForUnit } from '../../../mocks/catalog';
 import { unitMeta, type BusinessUnit } from '../../../domain/units';
 import { getVehicle, vehicleName } from '../../../mocks/people';
 import { myVehicles } from '../data';
@@ -19,6 +21,10 @@ const messages = {
     forVehicle: (v: string) => `Para tu ${v}`,
     next: 'Continuar',
     nextWith: (n: string) => `Continuar con ${n}`,
+    loading: 'Cargando paquetes',
+    errorTitle: 'No pudimos cargar los paquetes',
+    errorBody: 'Revisa tu conexión e inténtalo de nuevo.',
+    retry: 'Reintentar',
   },
   en: {
     title: 'Choose package',
@@ -26,6 +32,10 @@ const messages = {
     forVehicle: (v: string) => `For your ${v}`,
     next: 'Continue',
     nextWith: (n: string) => `Continue with ${n}`,
+    loading: 'Loading packages',
+    errorTitle: "We couldn't load the packages",
+    errorBody: 'Check your connection and try again.',
+    retry: 'Try again',
   },
 };
 
@@ -43,10 +53,13 @@ export function ChoosePackageScreen({ initialId, unit }: ChoosePackageScreenProp
   const nav = useNav();
   const params = nav.route.params ?? {};
   const unitId = unit ?? (params.unit === 'personal-washing' ? 'personal-washing' : 'detailing');
-  const packages = getPackagesForUnit(unitId);
-  const [selected, setSelected] = useState<string | null>(initialId === undefined ? (packages.find((p) => p.popular) ?? packages[0]).id : initialId);
+  const catalog = useCatalog();
+  const packages = catalog.getPackagesForUnit(unitId);
+  // Undefined = nothing picked yet: default to the popular package once the list is there.
+  const [picked, setSelected] = useState<string | null | undefined>(initialId);
+  const selected = picked === undefined ? ((packages.find((p) => p.popular) ?? packages[0])?.id ?? null) : picked;
   const current = packages.find((p) => p.id === selected);
-  const vehicle = getVehicle(myVehicles[0].id);
+  const vehicle = getVehicle(params.vehicleId ?? myVehicles[0].id);
   return (
     <ScreenRoot>
       <BookingTopBar title={t.title} step={1} />
@@ -55,11 +68,34 @@ export function ChoosePackageScreen({ initialId, unit }: ChoosePackageScreenProp
           <Tag label={t.forVehicle(vehicleName(vehicle))} />
           <Lead>{t.lead(unitMeta[unitId].name, unitId === 'personal-washing')}</Lead>
         </Box>
-        <Box role="group" aria-label={t.title} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {packages.map((p) => (
-            <PackageCard key={p.id} pkg={p} selected={p.id === selected} onSelect={setSelected} />
-          ))}
-        </Box>
+        {catalog.status === 'loading' && (
+          <SkeletonGroup label={t.loading}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <SkeletonCard />
+              <SkeletonCard />
+            </Box>
+          </SkeletonGroup>
+        )}
+        {catalog.status === 'error' && (
+          <InlineAlert
+            severity="error"
+            title={t.errorTitle}
+            action={
+              <Button variant="quiet" size="sm" onClick={catalog.reload}>
+                {t.retry}
+              </Button>
+            }
+          >
+            {t.errorBody}
+          </InlineAlert>
+        )}
+        {catalog.status === 'ready' && (
+          <Box role="group" aria-label={t.title} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {packages.map((p) => (
+              <PackageCard key={p.id} pkg={p} selected={p.id === selected} onSelect={setSelected} />
+            ))}
+          </Box>
+        )}
       </ScreenBody>
       <BottomActionBar>
         <Button fullWidth disabled={!current} onClick={() => current && nav.go('schedule', { ...params, unit: unitId, packageId: current.id })}>

@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { useCatalog } from '../../../app/catalog';
 import { useNav } from '../../../app/nav';
 import { BookingSummary, type SummaryField } from '../../../blacksix/BookingSummary/BookingSummary';
 import { Price } from '../../../components/data-display/Price/Price';
@@ -9,6 +10,7 @@ import { Button } from '../../../components/actions/Button/Button';
 import { AmountBreakdown } from '../../../components/data-display/AmountBreakdown/AmountBreakdown';
 import { TextField } from '../../../components/fields/TextField/TextField';
 import { FieldMessage } from '../../../components/feedback/FieldMessage/FieldMessage';
+import { InlineAlert } from '../../../components/feedback/InlineAlert/InlineAlert';
 import { ToastProvider, useToast } from '../../../components/feedback/Toast/Toast';
 import type { BusinessUnit } from '../../../domain/units';
 import { formatMoney } from '../../../i18n/format';
@@ -76,6 +78,14 @@ export interface ReviewSummaryScreenProps {
   bookingId?: string;
   /** Start with the BIENVENIDA coupon already applied. */
   couponApplied?: boolean;
+  /** App wiring: "Confirmar reserva" calls this (it creates the booking) instead of the prototype's toast + confirmation. */
+  onConfirm?: (params: Record<string, string>) => void;
+  /** The booking is being created: the button shows its loading state and ignores taps. */
+  confirming?: boolean;
+  /** Why the booking could not be created. */
+  alert?: { title: string; message: string; action?: ReactNode };
+  /** Promo code field. The API has no coupons yet, so the app turns it off rather than show a discount that is not charged. */
+  promo?: boolean;
 }
 
 /** Step each "Cambiar" link of the summary goes back to. Towing has no package, vehicle or schedule step: its day lives in the auction form. */
@@ -84,15 +94,16 @@ const editStep = (field: SummaryField, unit: BusinessUnit) => {
   return { service: 'choose-package', vehicle: 'select-vehicle', schedule: 'schedule', location: 'pickup-address', auction: 'auction-pickup', payment: 'payment-method' }[field];
 };
 
-function Content({ bookingId = FLOW_BOOKING_ID, couponApplied = true }: ReviewSummaryScreenProps) {
+function Content({ bookingId = FLOW_BOOKING_ID, couponApplied = true, onConfirm, confirming = false, alert, promo = true }: ReviewSummaryScreenProps) {
   const t = useT(messages);
   const locale = useLocale();
   const toast = useToast();
   const nav = useNav();
   const params = nav.route.params ?? {};
-  const booking = flowBooking({ unit: bookingId === 'BS-24120' ? 'towing' : 'detailing', ...params });
-  const [applied, setApplied] = useState(couponApplied);
-  const [code, setCode] = useState(couponApplied ? PROMO_CODE : '');
+  const catalog = useCatalog();
+  const booking = flowBooking({ unit: bookingId === 'BS-24120' ? 'towing' : 'detailing', ...params }, catalog.getPackage);
+  const [applied, setApplied] = useState(promo && couponApplied);
+  const [code, setCode] = useState(promo && couponApplied ? PROMO_CODE : '');
   const [error, setError] = useState(false);
 
   const base = booking.lines.filter((l) => l.kind !== 'discount');
@@ -119,8 +130,14 @@ function Content({ bookingId = FLOW_BOOKING_ID, couponApplied = true }: ReviewSu
     <ScreenRoot>
       <BookingTopBar title={t.title} step={3} />
       <ScreenBody gap={6} sx={{ flex: 1 }}>
+        {alert && (
+          <InlineAlert severity="error" title={alert.title} action={alert.action}>
+            {alert.message}
+          </InlineAlert>
+        )}
         <BookingSummary booking={booking} hideAmounts onEdit={(field) => (nav.route.name ? nav.go(editStep(field, booking.unit), params) : toast.show({ message: t.edit[field] }))} />
 
+        {promo && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <TextField
             label={t.promo}
@@ -148,6 +165,7 @@ function Content({ bookingId = FLOW_BOOKING_ID, couponApplied = true }: ReviewSu
           />
           {applied && <FieldMessage tone="hint" live>{t.applied(formatMoney(PROMO_AMOUNT, locale))}</FieldMessage>}
         </Box>
+        )}
 
         <AmountBreakdown
           lines={lines}
@@ -166,10 +184,14 @@ function Content({ bookingId = FLOW_BOOKING_ID, couponApplied = true }: ReviewSu
           </Box>
         }
       >
-        <Button onClick={() => {
-              toast.show({ message: t.confirmed(booking.id), severity: 'success' });
-              nav.reset('booking-confirmed', params);
-            }}>
+        <Button
+          loading={confirming}
+          onClick={() => {
+            if (onConfirm) return onConfirm(params);
+            toast.show({ message: t.confirmed(booking.id), severity: 'success' });
+            nav.reset('booking-confirmed', params);
+          }}
+        >
             {t.confirm}
           </Button>
       </BottomActionBar>

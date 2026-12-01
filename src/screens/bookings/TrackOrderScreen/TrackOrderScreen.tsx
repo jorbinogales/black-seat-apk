@@ -138,7 +138,7 @@ export function TrackOrderScreen({ booking = getBookingDetail('BS-24118') }: Tra
               {t.liveWait}
             </Typography>
           )}
-          <Button fullWidth disabled={!canTrack} startIcon={<PlaceOutlined />} onClick={() => nav.go('live-location', { bookingId: b.id })}>
+          <Button fullWidth disabled={!canTrack} startIcon={<PlaceOutlined />} onClick={() => nav.go('live-location', { bookingId: b.serverId ?? b.id })}>
             {t.live}
           </Button>
         </Box>

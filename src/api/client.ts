@@ -1,5 +1,5 @@
 import { clearRefreshToken, getAccessToken, readRefreshToken, setAccessToken, writeRefreshToken } from './tokenStore';
-import type { Envelope, FieldError, Tokens } from './types';
+import type { Envelope, FieldError, Paged, Tokens } from './types';
 
 /** Any failed call: HTTP error, API `FAILED`/`ERROR` envelope, or no response at all (`statusCode` 0). */
 export class ApiError extends Error {
@@ -47,7 +47,7 @@ interface Options {
   auth?: boolean;
 }
 
-async function send<T>(path: string, { method = 'GET', body, auth = false }: Options, token: string | null): Promise<T> {
+async function send<T>(path: string, { method = 'GET', body, auth = false }: Options, token: string | null): Promise<Envelope<T>> {
   if (!baseUrl || !apiKey) throw new ApiError({ statusCode: 0, message: 'API not configured: set VITE_API_URL and VITE_API_KEY' });
   const headers: Record<string, string> = { 'x-api-key': apiKey, Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -66,7 +66,7 @@ async function send<T>(path: string, { method = 'GET', body, auth = false }: Opt
   } catch {
     /* non-JSON body (proxy error page) */
   }
-  if (res.ok && env?.status === 'SUCCESS') return env.data as T;
+  if (res.ok && env?.status === 'SUCCESS') return env;
   throw new ApiError({
     statusCode: res.status,
     message: env?.message ?? res.statusText ?? 'Request failed',
@@ -101,7 +101,7 @@ export function refreshSession(): Promise<void> {
     const refreshToken = await readRefreshToken();
     if (!refreshToken) throw new ApiError({ statusCode: 401, message: 'No session' });
     try {
-      await storeTokens(await send<Tokens>('/auth/refresh', { method: 'POST', body: { refreshToken } }, null));
+      await storeTokens((await send<Tokens>('/auth/refresh', { method: 'POST', body: { refreshToken } }, null)).data as Tokens);
     } catch (e) {
       if (e instanceof ApiError && e.statusCode >= 400 && e.statusCode < 500 && e.statusCode !== 429) {
         await clearTokens();
@@ -115,8 +115,8 @@ export function refreshSession(): Promise<void> {
   return refreshing;
 }
 
-/** Typed request helper: unwraps the envelope, throws `ApiError`, and (for `auth`) refreshes once on 401. */
-export async function request<T>(path: string, options: Options = {}): Promise<T> {
+/** Runs a call with the bearer token and, for `auth`, one refresh-and-retry on 401. */
+async function call<T>(path: string, options: Options): Promise<Envelope<T>> {
   try {
     return await send<T>(path, options, getAccessToken());
   } catch (e) {
@@ -124,4 +124,15 @@ export async function request<T>(path: string, options: Options = {}): Promise<T
   }
   await refreshSession(); // throws if the session is gone; the caller sees that ApiError
   return send<T>(path, options, getAccessToken());
+}
+
+/** Typed request helper: unwraps the envelope, throws `ApiError`, and (for `auth`) refreshes once on 401. */
+export async function request<T>(path: string, options: Options = {}): Promise<T> {
+  return (await call<T>(path, options)).data as T;
+}
+
+/** Like `request` for list endpoints: the items plus the envelope's `paginate` block. */
+export async function requestPaged<T>(path: string, options: Options = {}): Promise<Paged<T>> {
+  const env = await call<T[]>(path, options);
+  return { items: env.data ?? [], paginate: env.paginate ?? { page: 1, limit: env.data?.length ?? 0, total: env.data?.length ?? 0, totalPages: 1, hasNext: false } };
 }

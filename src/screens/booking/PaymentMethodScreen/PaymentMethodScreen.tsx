@@ -4,6 +4,7 @@ import PaymentsOutlined from '@mui/icons-material/PaymentsOutlined';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useState, type ReactNode } from 'react';
+import { useCatalog } from '../../../app/catalog';
 import { useNav } from '../../../app/nav';
 import { BottomActionBar } from '../../../components/actions/BottomActionBar/BottomActionBar';
 import { Button } from '../../../components/actions/Button/Button';
@@ -25,8 +26,10 @@ const messages = {
 };
 
 export interface PaymentMethodScreenProps {
-  /** Method selected at the start. `pm-zelle` matches the booking BS-24117. */
+  /** Method selected at the start. Defaults to `pm-zelle` (the booking BS-24117) in stories and to the card in the app. */
   initialId?: string;
+  /** Saved cards and "Agregar tarjeta". The app turns them off: the card is entered in the secure fields on payment. */
+  savedCards?: boolean;
 }
 
 // Checkout offers card, Zelle and cash; Apple Pay stays in the catalog for older bookings.
@@ -36,17 +39,18 @@ const icons: Partial<Record<PaymentMethod['kind'], ReactNode>> = { card: <Credit
 const panel = { border: `1px solid ${bs.border.subtle}`, borderRadius: `${radius.lg}px`, backgroundColor: bs.surface.raised, px: 4, py: 3 };
 
 /** Método de pago (s32): Wallet-style method list; choosing card reveals the saved cards and "Agregar tarjeta". Step 4 of 5. */
-export function PaymentMethodScreen({ initialId = 'pm-zelle' }: PaymentMethodScreenProps) {
+export function PaymentMethodScreen({ initialId, savedCards = true }: PaymentMethodScreenProps) {
   const t = useT(messages);
   const nav = useNav();
   const locale = useLocale();
   const params = nav.route.params ?? {};
-  const [method, setMethod] = useState(initialId);
+  const catalog = useCatalog();
+  const [method, setMethod] = useState(initialId ?? (nav.route.name ? (params.methodId ?? 'pm-card') : 'pm-zelle'));
   const cardOptions = useMethodOptions(false).filter((o) => o.value.startsWith('visa') || o.value.startsWith('mc'));
   const [card, setCard] = useState(cardOptions[0]?.value ?? '');
   const isCard = checkoutMethods.find((m) => m.id === method)?.kind === 'card';
   // The coupon is applied on the next step (Resumen), so this step shows the package price.
-  const lines = flowBooking(params).lines.filter((l) => l.kind !== 'discount');
+  const lines = flowBooking(params, catalog.getPackage).lines.filter((l) => l.kind !== 'discount');
   const total = lines.reduce((sum, l) => sum + l.amount, 0);
   return (
     <ScreenRoot>
@@ -70,7 +74,7 @@ export function PaymentMethodScreen({ initialId = 'pm-zelle' }: PaymentMethodScr
             }))}
           />
         </Box>
-        {isCard && (
+        {isCard && savedCards && (
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             {cardOptions.length > 0 && (
               <Box sx={panel}>

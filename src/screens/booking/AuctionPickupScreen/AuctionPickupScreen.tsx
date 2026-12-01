@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { useState } from 'react';
+import { useCatalog } from '../../../app/catalog';
 import { useNav } from '../../../app/nav';
 import { AuctionPickupForm, emptyAuctionPickup, validateAuctionPickup, type AuctionPickupValue } from '../../../blacksix/AuctionPickupForm/AuctionPickupForm';
 import { BottomActionBar } from '../../../components/actions/BottomActionBar/BottomActionBar';
@@ -7,8 +8,7 @@ import { Button } from '../../../components/actions/Button/Button';
 import { InlineAlert } from '../../../components/feedback/InlineAlert/InlineAlert';
 import { useLocale, useT } from '../../../i18n/locale';
 import { getDayState } from '../../../mocks/availability';
-import { auctionYards } from '../../../mocks/catalog';
-import { TODAY } from '../data';
+import { todayFor } from '../data';
 import { BookingTopBar, Lead, ScreenBody, ScreenRoot } from '../ui';
 
 const messages = {
@@ -42,6 +42,8 @@ export function AuctionPickupScreen({ initial, showErrors = false }: AuctionPick
   const t = useT(messages);
   const locale = useLocale();
   const nav = useNav();
+  const catalog = useCatalog();
+  const today = todayFor(Boolean(nav.route.name));
   // In the app the customer types their own lot and code; the stories start from the filled example.
   const p = nav.route.params ?? {};
   const fromRoute: AuctionPickupValue | undefined = p.lot ? { auction: p.auction === 'iaa' ? 'iaa' : 'copart', yardId: p.yardId ?? '', lot: p.lot, code: p.code ?? '', date: p.date ? dayjs(p.date) : null } : undefined;
@@ -56,7 +58,7 @@ export function AuctionPickupScreen({ initial, showErrors = false }: AuctionPick
       <ScreenBody sx={{ flex: 1 }}>
         <Lead>{t.lead}</Lead>
         {hasErrors && <InlineAlert severity="error">{t.errors}</InlineAlert>}
-        <AuctionPickupForm value={value} onChange={setValue} yards={auctionYards} errors={errors} start={TODAY} today={TODAY} getDayState={(d) => getDayState(d, 'towing')} />
+        <AuctionPickupForm value={value} onChange={setValue} yards={catalog.yards} errors={errors} start={today} today={today} getDayState={(d) => getDayState(d, 'towing')} />
       </ScreenBody>
       <BottomActionBar>
         <Button

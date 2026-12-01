@@ -6,6 +6,7 @@ import { bs } from '../theme/theme';
 import { AnimatePresence, MotionConfig, motion, type Variants } from 'motion/react';
 import { BottomNav } from '../components/navigation/BottomNav/BottomNav';
 import { conversations } from '../screens/messages/data';
+import { CatalogProvider } from './catalog';
 import { NavProvider, ShellNavContext, tabOf, useNav, type Nav, type Route } from './nav';
 import { ScreenSkeleton, skeletonFor } from './ScreenSkeleton';
 import { routes } from './routes';
@@ -113,11 +114,13 @@ export function App() {
       <AppProviders mode={mode} locale={locale}>
         <MotionConfig reducedMotion="user">
           <SessionProvider>
-            <NavProvider initial={{ name: 'splash' }}>
-              <ShellNavContext value>
-                <CurrentScreen />
-              </ShellNavContext>
-            </NavProvider>
+            <CatalogProvider>
+              <NavProvider initial={{ name: 'splash' }}>
+                <ShellNavContext value>
+                  <CurrentScreen />
+                </ShellNavContext>
+              </NavProvider>
+            </CatalogProvider>
           </SessionProvider>
         </MotionConfig>
       </AppProviders>

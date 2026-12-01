@@ -19,6 +19,8 @@
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
     "@mui/x-date-pickers": "^9.18.0",
+    "@stripe/react-stripe-js": "^7.1.0",
+    "@stripe/stripe-js": "^10.4.0",
     "capacitor-secure-storage-plugin": "^0.14.2",
     "dayjs": "^1.11.23",
     "motion": "^14.14.0",

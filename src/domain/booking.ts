@@ -179,6 +179,8 @@ export interface BookingAssignment {
 export interface Booking {
   /** "BS-24117". */
   id: string;
+  /** Id of the API record (UUID) when the booking comes from the API; `id` is then the reference the customer sees. */
+  serverId?: string;
   unit: BusinessUnit;
   packageId: string;
   customerId: string;

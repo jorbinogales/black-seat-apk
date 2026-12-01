@@ -3,6 +3,7 @@ import ScheduleOutlined from '@mui/icons-material/ScheduleOutlined';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useMemo, useState } from 'react';
+import { useCatalog } from '../../../app/catalog';
 import { useNav } from '../../../app/nav';
 import { AppointmentPicker, type AppointmentValue } from '../../../blacksix/AppointmentPicker/AppointmentPicker';
 import { formatDuration } from '../../../blacksix/shared/format';
@@ -10,16 +11,17 @@ import { BottomActionBar } from '../../../components/actions/BottomActionBar/Bot
 import { Button } from '../../../components/actions/Button/Button';
 import { formatAddress } from '../../../components/address/LocationCard/LocationCard';
 import { Price } from '../../../components/data-display/Price/Price';
+import { InlineAlert } from '../../../components/feedback/InlineAlert/InlineAlert';
+import { SkeletonCard, SkeletonGroup } from '../../../components/feedback/Skeleton/Skeleton';
 import { TextArea } from '../../../components/fields/TextArea/TextArea';
 import { Card } from '../../../components/layout/Card/Card';
 import { SegmentedControl } from '../../../components/navigation/SegmentedControl/SegmentedControl';
 import { useLocale, useT } from '../../../i18n/locale';
 import { getDayState, getSlots, mockSlotDay } from '../../../mocks/availability';
 import { unitMeta } from '../../../domain/units';
-import { centers, getPackage } from '../../../mocks/catalog';
 import { Select } from '../../../components/selection/Select/Select';
 import { bs } from '../../../theme/theme';
-import { TODAY } from '../data';
+import { todayFor } from '../data';
 import { BookingTopBar, ScreenBody, ScreenRoot } from '../ui';
 
 const messages = {
@@ -40,6 +42,10 @@ const messages = {
     next: 'Continuar',
     nextHint: 'Elige un día y un horario para continuar.',
     takenHint: 'Elige otro horario para continuar.',
+    loading: 'Cargando el paquete',
+    errorTitle: 'No pudimos cargar el paquete',
+    errorBody: 'Revisa tu conexión e inténtalo de nuevo.',
+    retry: 'Reintentar',
   },
   en: {
     title: 'Schedule',
@@ -58,6 +64,10 @@ const messages = {
     next: 'Continue',
     nextHint: 'Pick a day and a time to continue.',
     takenHint: 'Choose another time to continue.',
+    loading: 'Loading the package',
+    errorTitle: "We couldn't load the package",
+    errorBody: 'Check your connection and try again.',
+    retry: 'Try again',
   },
 };
 
@@ -77,13 +87,19 @@ export function ScheduleScreen({ empty = false, slotTaken = false }: ScheduleScr
   const nav = useNav();
   const params = nav.route.params ?? {};
   const unit = params.unit === 'personal-washing' ? 'personal-washing' : 'detailing';
-  const pkg = getPackage(params.packageId ?? (unit === 'detailing' ? 'det-premium' : 'wash-complete'))!;
+  const catalog = useCatalog();
+  // In the app the day is the real one and nothing is preselected; the stories keep the mock calendar and a chosen slot.
+  const inApp = Boolean(nav.route.name);
+  const today = todayFor(inApp);
+  const pkg = catalog.getPackage(params.packageId ?? (unit === 'detailing' ? 'det-premium' : 'wash-complete'));
   // Defaults to the center picked on the service detail; changeable here.
-  const unitCenters = centers.filter((c) => c.units.includes(unit));
-  const [centerId, setCenterId] = useState((unitCenters.find((c) => c.id === params.centerId) ?? unitCenters[0]).id);
-  const center = unitCenters.find((c) => c.id === centerId)!;
+  const unitCenters = catalog.centers.filter((c) => c.units.includes(unit));
+  const [pickedCenter, setCenterId] = useState<string | undefined>(params.centerId);
+  const center = unitCenters.find((c) => c.id === pickedCenter) ?? unitCenters[0];
+  const centerId = center?.id ?? '';
+  // The API books detailing at a center only (an address is not allowed), so the app offers no pickup mode there.
   const [mode, setMode] = useState<Mode>('center');
-  const [value, setValue] = useState<AppointmentValue>(empty ? { day: null, time: null } : { day: mockSlotDay, time: '10:00' });
+  const [value, setValue] = useState<AppointmentValue>(empty || inApp ? { day: null, time: null } : { day: mockSlotDay, time: '10:00' });
   const [takenTime, setTakenTime] = useState<string | null>(slotTaken ? '10:00' : null);
   const [note, setNote] = useState('');
 
@@ -94,6 +110,33 @@ export function ScheduleScreen({ empty = false, slotTaken = false }: ScheduleScr
 
   const lost = Boolean(value.time) && value.time === takenTime;
   const ready = Boolean(value.day && value.time) && !lost;
+
+  if (!pkg || (unit === 'detailing' && !center)) {
+    return (
+      <ScreenRoot>
+        <BookingTopBar title={t.title} step={2} />
+        <ScreenBody sx={{ flex: 1 }}>
+          {catalog.status === 'error' ? (
+            <InlineAlert
+              severity="error"
+              title={t.errorTitle}
+              action={
+                <Button variant="quiet" size="sm" onClick={catalog.reload}>
+                  {t.retry}
+                </Button>
+              }
+            >
+              {t.errorBody}
+            </InlineAlert>
+          ) : (
+            <SkeletonGroup label={t.loading}>
+              <SkeletonCard />
+            </SkeletonGroup>
+          )}
+        </ScreenBody>
+      </ScreenRoot>
+    );
+  }
 
   return (
     <ScreenRoot>
@@ -117,7 +160,7 @@ export function ScheduleScreen({ empty = false, slotTaken = false }: ScheduleScr
         </Card>
 
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          {unit === 'detailing' && (
+          {unit === 'detailing' && !inApp && (
             <>
               <Typography variant="h4" component="h2">
                 {t.type}
@@ -142,7 +185,7 @@ export function ScheduleScreen({ empty = false, slotTaken = false }: ScheduleScr
             <Typography variant="body2" component="p">
               {unit === 'personal-washing' ? (
                 t.washHint
-              ) : mode === 'center' ? (
+              ) : mode === 'center' && center ? (
                 <>
                   {formatAddress(center.address)}. {t.centerHint}
                 </>
@@ -163,8 +206,8 @@ export function ScheduleScreen({ empty = false, slotTaken = false }: ScheduleScr
               if (next.day?.format('YYYY-MM-DD') !== value.day?.format('YYYY-MM-DD')) setTakenTime(null);
               setValue(next);
             }}
-            start={TODAY}
-            today={TODAY}
+            start={today}
+            today={today}
             getDayState={(d) => getDayState(d, unit)}
             slots={slots}
             durationMin={pkg.durationMin}
@@ -184,7 +227,7 @@ export function ScheduleScreen({ empty = false, slotTaken = false }: ScheduleScr
           fullWidth
           disabled={!ready}
           onClick={() => {
-            const chosen = { ...params, unit, centerId, packageId: pkg.id, mode: unit === 'detailing' ? mode : 'pickup', date: value.day!.format('YYYY-MM-DD'), time: value.time! };
+            const chosen = { ...params, unit, centerId, packageId: pkg.id, mode: unit === 'detailing' ? mode : 'pickup', date: value.day!.format('YYYY-MM-DD'), time: value.time!, ...(note.trim() && { notes: note.trim() }) };
             // At the center there is no address to choose; Personal Washing and pickup/delivery go to the address step.
             nav.go(chosen.mode === 'center' ? 'payment-method' : 'pickup-address', chosen);
           }}

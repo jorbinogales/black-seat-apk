@@ -15,6 +15,7 @@ import { Button } from '../../../components/actions/Button/Button';
 import { formatAddress } from '../../../components/address/LocationCard/LocationCard';
 import { KeyValue, KeyValueList } from '../../../components/layout/KeyValue/KeyValue';
 import { TopBar } from '../../../components/navigation/TopBar/TopBar';
+import type { BookingDetail } from '../../../domain/booking';
 import { useLocale, useT } from '../../../i18n/locale';
 import { getBookingDetail, getReceipt } from '../../../mocks/bookings';
 import { findBooking } from '../../bookings/data';
@@ -92,15 +93,17 @@ function Barcode({ code }: { code: string }) {
 export interface ReceiptScreenProps {
   /** `BS-24090` (completed, paid, PAY-9F4K2L) or `BS-24117` (payment pending: no reference or barcode yet). */
   bookingId?: string;
+  /** The real booking (from the API); its payment reference and amounts replace the mock receipt. */
+  booking?: BookingDetail;
 }
 
 /** Recibo electrónico (s37): barcode, booking data and PaymentPanel in receipt mode, with "Descargar recibo". */
-export function ReceiptScreen({ bookingId = 'BS-24090' }: ReceiptScreenProps) {
+export function ReceiptScreen({ bookingId = 'BS-24090', booking }: ReceiptScreenProps) {
   const t = useT(messages);
   const nav = useNav();
   const locale = useLocale();
-  const b = findBooking(bookingId) ?? getBookingDetail(bookingId);
-  const receipt = getReceipt(bookingId);
+  const b = booking ?? findBooking(bookingId) ?? getBookingDetail(bookingId);
+  const receipt = booking ? undefined : getReceipt(bookingId);
   const reference = receipt?.reference ?? b.payment.reference;
   const place = b.center ? `${b.center.name} · ${formatAddress(b.center.address)}` : b.address ? formatAddress(b.address) : '';
   return (

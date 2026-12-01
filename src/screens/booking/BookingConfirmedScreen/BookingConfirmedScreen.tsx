@@ -4,14 +4,17 @@ import PersonSearchOutlined from '@mui/icons-material/PersonSearchOutlined';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { formatDateLong } from '../../../blacksix/shared/format';
+import { useCatalog } from '../../../app/catalog';
 import { useNav } from '../../../app/nav';
 import { Button } from '../../../components/actions/Button/Button';
 import { formatAddress } from '../../../components/address/LocationCard/LocationCard';
 import { formatSlotTime } from '../../../components/date-time/TimeSlot/TimeSlot';
+import { InlineAlert } from '../../../components/feedback/InlineAlert/InlineAlert';
 import { IdentifierBlock } from '../../../components/data-display/IdentifierBlock/IdentifierBlock';
 import { KeyValue, KeyValueList } from '../../../components/layout/KeyValue/KeyValue';
 import { ListGroup, ListRow } from '../../../components/layout/ListRow/ListRow';
 import { SuccessState } from '../../../components/screen-states/SuccessState/SuccessState';
+import type { BookingDetail } from '../../../domain/booking';
 import { useLocale, useT } from '../../../i18n/locale';
 import { vehicleName } from '../../../mocks/people';
 import { layout } from '../../../theme/tokens';
@@ -48,6 +51,10 @@ const messages = {
     nextComeAuction: (lot: string, code: string) => `Retiramos el vehículo con el lote ${lot} y el código ${code}. Ten tu documentación a mano.`,
     receipt: 'Ver recibo',
     bookings: 'Ver mis reservas',
+    processingTitle: 'Procesando tu pago',
+    processingBody: 'Recibimos tu reserva y estamos esperando la confirmación del pago. Suele tardar unos segundos; esta pantalla se actualiza sola.',
+    delayedTitle: 'La confirmación del pago está tardando',
+    delayedBody: 'Tu reserva está registrada y el pago se está procesando. No necesitas pagar de nuevo: verás el estado actualizado en Mis reservas apenas se confirme.',
   },
   en: {
     title: 'Booking confirmed',
@@ -78,21 +85,30 @@ const messages = {
     nextComeAuction: (lot: string, code: string) => `We collect the vehicle with lot ${lot} and code ${code}. Keep your paperwork at hand.`,
     receipt: 'View receipt',
     bookings: 'View my bookings',
+    processingTitle: 'Processing your payment',
+    processingBody: 'We have your booking and are waiting for the payment confirmation. It usually takes a few seconds; this screen updates by itself.',
+    delayedTitle: 'Payment confirmation is taking longer',
+    delayedBody: 'Your booking is registered and the payment is being processed. You do not need to pay again: you will see the updated status in My bookings as soon as it is confirmed.',
   },
 };
 
 export interface BookingConfirmedScreenProps {
   /** `BS-24117` (Detailing, Zelle pending) or `BS-24120` (Towing). */
   bookingId?: string;
+  /** The real booking (from the API). Without it the screen assembles the prototype booking from the route params. */
+  booking?: BookingDetail;
+  /** A card payment was sent and the booking is not confirmed yet: `processing` while we wait, `delayed` once we gave up waiting. */
+  paymentState?: 'processing' | 'delayed';
 }
 
 /** Reserva confirmada (s35): SuccessState with the booking id, the three statuses, what happens next, "Ver recibo" and "Ver mis reservas". */
-export function BookingConfirmedScreen({ bookingId = FLOW_BOOKING_ID }: BookingConfirmedScreenProps) {
+export function BookingConfirmedScreen({ bookingId = FLOW_BOOKING_ID, booking, paymentState }: BookingConfirmedScreenProps) {
   const t = useT(messages);
   const locale = useLocale();
   const nav = useNav();
   const params = nav.route.params ?? {};
-  const b = flowBooking({ unit: bookingId === 'BS-24120' ? 'towing' : 'detailing', ...params });
+  const catalog = useCatalog();
+  const b = booking ?? flowBooking({ unit: bookingId === 'BS-24120' ? 'towing' : 'detailing', ...params }, catalog.getPackage);
   const service = `${b.package.name[locale]}`;
   const date = formatDateLong(b.date, locale);
   const time = formatSlotTime(b.time, locale);
@@ -106,7 +122,7 @@ export function BookingConfirmedScreen({ bookingId = FLOW_BOOKING_ID }: BookingC
         title={confirmed ? t.title : t.titlePending}
         description={(confirmed ? t.body : t.bodyPending)(`${unitName} ${service}`, date, time)}
         primaryAction={
-          <Button fullWidth onClick={() => nav.go('receipt', { bookingId: b.id })}>
+          <Button fullWidth onClick={() => nav.go('receipt', { bookingId: b.serverId ?? b.id })}>
             {t.receipt}
           </Button>
         }
@@ -117,6 +133,11 @@ export function BookingConfirmedScreen({ bookingId = FLOW_BOOKING_ID }: BookingC
         }
       >
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5, textAlign: 'left', width: '100%' }}>
+          {paymentState && (
+            <InlineAlert severity={paymentState === 'processing' ? 'info' : 'warning'} title={paymentState === 'processing' ? t.processingTitle : t.delayedTitle}>
+              {paymentState === 'processing' ? t.processingBody : t.delayedBody}
+            </InlineAlert>
+          )}
           <IdentifierBlock label={t.id} value={b.id} copyable />
           <KeyValueList>
             <KeyValue label={t.vehicle} value={vehicleName(b.vehicle)} />
