@@ -10,13 +10,14 @@ try {
   const { distanceM } = await server.ssrLoadModule('/src/app/ConnectedAddressPicker.tsx');
   const { openNow } = await server.ssrLoadModule('/src/app/availability.ts');
 
-  // "Ahora mismo": open within business hours (Miami), rounded to the next 5 minutes; closed on Sundays and at night.
+  // "Ahora mismo": open within business hours (Miami), rounded to the next 5 minutes; closed at night.
   const miami = (s) => new Date(`${s.replace(' ', 'T')}:00-05:00`); // December: Miami is UTC-5
   assert.deepEqual(openNow('detailing', miami('2026-12-14 10:02')), { date: '2026-12-14', time: '10:05' });
   assert.equal(openNow('detailing', miami('2026-12-14 07:30')), null); // before 08:00
   assert.equal(openNow('detailing', miami('2026-12-14 18:00')), null); // after last slot + 1 h
-  assert.equal(openNow('personal-washing', miami('2026-12-13 10:00')), null); // Sunday
-  assert.equal(openNow('towing', miami('2026-12-12 13:00')), null); // Saturday afternoon
+  // For now every day is open, Sundays and Saturday afternoons included.
+  assert.deepEqual(openNow('personal-washing', miami('2026-12-13 10:00')), { date: '2026-12-13', time: '10:05' });
+  assert.deepEqual(openNow('towing', miami('2026-12-12 13:00')), { date: '2026-12-12', time: '13:05' });
 
   // Photo compression: longest side ≤ 1280, ratio kept, never enlarged.
   assert.deepEqual(fitWithin(4000, 3000), { width: 1280, height: 960 });

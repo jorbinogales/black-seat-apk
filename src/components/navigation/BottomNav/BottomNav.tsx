@@ -97,6 +97,7 @@ export function BottomNav({ destinations, badges, value, onChange, position = 's
             <BottomNavigationAction
               key={d.value}
               value={d.value}
+              data-tour={`nav-${d.value}`}
               label={d.label}
               aria-current={selected ? 'page' : undefined}
               {...(d.href ? { component: 'a', href: d.href } : {})}

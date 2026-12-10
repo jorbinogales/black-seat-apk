@@ -6,6 +6,7 @@ import { NextAppointmentCard } from '../../../blacksix/NextAppointmentCard/NextA
 import { SkeletonCard, SkeletonGroup } from '../../../components/feedback/Skeleton/Skeleton';
 import { SectionHeader } from '../../../components/layout/SectionHeader/SectionHeader';
 import { BottomNav } from '../../../components/navigation/BottomNav/BottomNav';
+import { GuidedTour } from '../../../components/overlays/GuidedTour/GuidedTour';
 import { TopBar } from '../../../components/navigation/TopBar/TopBar';
 import type { BookingDetail } from '../../../domain/booking';
 import { businessUnits } from '../../../domain/units';
@@ -20,6 +21,12 @@ const messages = {
     next: 'Tu próxima cita',
     loadingNext: 'Cargando tu próxima cita',
     units: 'Reserva un servicio',
+    tour: [
+      { target: 'units', title: 'Elige un servicio', body: 'Toca Detailing, Towing o Personal Washing para reservar. Son solo 3 pasos.' },
+      { target: 'next', title: 'Tu próxima cita', body: 'Aquí aparece tu siguiente reserva. Tócala para ver el detalle o cómo llegar.' },
+      { target: 'nav-bookings', title: 'Tus reservas', body: 'Todas tus reservas, próximas y pasadas, están aquí.' },
+      { target: 'nav-profile', title: 'Tu perfil', body: 'Cambia tus datos, el idioma o el tema, y pide ayuda por WhatsApp.' },
+    ],
   },
   en: {
     hello: (name?: string) => (name ? `Hi, ${name}` : 'Hi'),
@@ -27,6 +34,12 @@ const messages = {
     next: 'Your next appointment',
     loadingNext: 'Loading your next appointment',
     units: 'Book a service',
+    tour: [
+      { target: 'units', title: 'Pick a service', body: 'Tap Detailing, Towing or Personal Washing to book. It takes just 3 steps.' },
+      { target: 'next', title: 'Your next appointment', body: 'Your next booking shows up here. Tap it for the details or directions.' },
+      { target: 'nav-bookings', title: 'Your bookings', body: 'All your bookings, upcoming and past, are here.' },
+      { target: 'nav-profile', title: 'Your profile', body: 'Change your details, language or theme, and get help on WhatsApp.' },
+    ],
   },
 };
 
@@ -60,13 +73,13 @@ export function HomeScreen({ name = 'Andrea', next, loadingNext = false }: HomeS
           </SkeletonGroup>
         ) : (
           upcoming && (
-            <Box component="section" sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <Box component="section" data-tour="next" sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <SectionHeader title={t.next} />
               <NextAppointmentCard booking={upcoming} onView={() => nav.go('booking-detail', { bookingId: upcoming.serverId ?? upcoming.id })} />
             </Box>
           )
         )}
-        <Box component="section" sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <Box component="section" data-tour="units" sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <SectionHeader title={t.units} />
           {businessUnits.map((u) => (
             <BusinessUnitCard key={u} unit={u} variant="compact" fromPrice={fromPrice(u)} onSelect={(unit) => nav.go('choose-package', { unit })} />
@@ -74,6 +87,7 @@ export function HomeScreen({ name = 'Andrea', next, loadingNext = false }: HomeS
         </Box>
       </Box>
       <BottomNav value="home" />
+      <GuidedTour id="home" steps={t.tour} enabled={!loadingNext} />
     </Box>
   );
 }

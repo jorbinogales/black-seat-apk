@@ -112,7 +112,7 @@ export function AddressPicker({ value, error, status, onUseMyLocation, resolving
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {search && (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <Box data-tour="where-search" sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <TextField label={t.searchLabel} placeholder={t.searchPlaceholder} value={search.query} onChange={(e) => search.onQuery(e.target.value)} startIcon={<SearchRounded aria-hidden />} clearable onClear={() => search.onQuery('')} autoComplete="off" slotProps={{ htmlInput: { enterKeyHint: 'search' } }} />
           {search.results.length > 0 && (
             <Box component="ul" aria-label={t.results} sx={{ listStyle: 'none', m: 0, p: 0, borderRadius: `${radius.lg}px`, border: `1px solid ${bs.border.subtle}`, backgroundColor: bs.surface.raised, overflow: 'hidden' }}>
@@ -147,7 +147,7 @@ export function AddressPicker({ value, error, status, onUseMyLocation, resolving
         </Box>
       )}
 
-      {map}
+      {map && <Box data-tour="where-map">{map}</Box>}
       {mapUnavailable && (
         <Typography variant="caption" role="status" sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', color: bs.text.secondary }}>
           <InfoOutlined aria-hidden sx={{ fontSize: 16, mt: '1px', flexShrink: 0 }} />
@@ -155,7 +155,7 @@ export function AddressPicker({ value, error, status, onUseMyLocation, resolving
         </Typography>
       )}
 
-      <Box>
+      <Box data-tour="where-mine">
         <Button variant="secondary" size="md" startIcon={<MyLocationRounded />} loading={status === 'locating'} onClick={onUseMyLocation}>
           {status === 'locating' ? t.locating : t.useMine}
         </Button>

@@ -5,8 +5,8 @@ import type { BusinessUnit } from '../domain/units';
 import { BOOKING_TZ } from './bookingModel';
 
 /*
- * ponytail: there is no availability endpoint yet, so the offer is the business hours below (Sundays closed,
- * Towing on Saturday mornings only) with a 2-hour lead time and no capacity. The API rejects past times; a
+ * ponytail: there is no availability endpoint yet, so the offer is the business hours below, every day of the week
+ * (for now all days are open), with a 2-hour lead time and no capacity. The API rejects past times; a
  * taken slot would surface as an API error. Swap for GET availability when it exists.
  */
 const hoursByUnit: Record<BusinessUnit, string[]> = {
@@ -21,11 +21,9 @@ export const miamiToday = () => dayjs(dayjs().tz(BOOKING_TZ).format('YYYY-MM-DD'
 
 /** Bookable slots of a day: business hours, minus anything sooner than the lead time. */
 export function getSlots(day: Dayjs, unit: BusinessUnit, now = dayjs()): SlotOption[] {
-  if (day.day() === 0) return [];
   const iso = day.format('YYYY-MM-DD');
   const earliest = now.add(LEAD_MINUTES, 'minute');
   return hoursByUnit[unit]
-    .filter((h) => !(unit === 'towing' && day.day() === 6 && Number(h.slice(0, 2)) >= 12))
     .filter((h) => dayjs.tz(`${iso} ${h}`, BOOKING_TZ).isAfter(earliest))
     .map((value) => ({ value, status: 'available' as const }));
 }
@@ -33,15 +31,12 @@ export function getSlots(day: Dayjs, unit: BusinessUnit, now = dayjs()): SlotOpt
 export const getDayState = (day: Dayjs, unit: BusinessUnit): DayState => (getSlots(day, unit).length ? 'available' : 'closed');
 
 /**
- * "Ahora mismo": open now if today is a working day and the current Miami time is within the unit's hours
+ * "Ahora mismo": open now if the current Miami time is within the unit's hours
  * (from its first slot to one hour after its last). Returns the date and the time (next 5 minutes) to book, or null.
  */
 export function openNow(unit: BusinessUnit, now: Date = new Date()): { date: string; time: string } | null {
   const local = dayjs(now).tz(BOOKING_TZ);
-  const day = local.day();
-  if (day === 0) return null;
-  const hours = hoursByUnit[unit].filter((h) => !(unit === 'towing' && day === 6 && Number(h.slice(0, 2)) >= 12));
-  if (!hours.length) return null;
+  const hours = hoursByUnit[unit];
   const minutes = local.hour() * 60 + local.minute();
   const toMin = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
   if (minutes < toMin(hours[0]) || minutes >= toMin(hours[hours.length - 1]) + 60) return null;
