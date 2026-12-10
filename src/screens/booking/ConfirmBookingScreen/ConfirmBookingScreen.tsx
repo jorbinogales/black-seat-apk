@@ -1,10 +1,10 @@
-import AddRounded from '@mui/icons-material/AddRounded';
 import PlaceOutlined from '@mui/icons-material/PlaceOutlined';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentType, type ReactNode } from 'react';
 import { emptyConfirmValues, missingFields, recallConfirmValues, type ConfirmValues } from '../../../app/bookingModel';
 import { useCatalog } from '../../../app/catalog';
+import { ConnectedAddressPicker, type ConnectedAddressPickerProps } from '../../../app/ConnectedAddressPicker';
 import { useNav } from '../../../app/nav';
 import { auctionLabel, formatDateLong } from '../../../blacksix/shared/format';
 import { BottomActionBar } from '../../../components/actions/BottomActionBar/BottomActionBar';
@@ -14,12 +14,10 @@ import { Price } from '../../../components/data-display/Price/Price';
 import { formatSlotTime } from '../../../components/date-time/TimeSlot/TimeSlot';
 import { InlineAlert } from '../../../components/feedback/InlineAlert/InlineAlert';
 import { CodeField } from '../../../components/fields/CodeField/CodeField';
-import { TextField } from '../../../components/fields/TextField/TextField';
+import { PhotoField } from '../../../components/fields/PhotoField/PhotoField';
 import { Card } from '../../../components/layout/Card/Card';
-import { FilterChipGroup } from '../../../components/selection/FilterChip/FilterChip';
 import { RadioGroup } from '../../../components/selection/Radio/Radio';
 import { Select } from '../../../components/selection/Select/Select';
-import { vehicleKinds } from '../../../domain/booking';
 import { businessUnits, unitMeta } from '../../../domain/units';
 import { useLocale, useT } from '../../../i18n/locale';
 import { bs } from '../../../theme/theme';
@@ -29,15 +27,10 @@ const messages = {
   es: {
     title: 'Confirmar',
     vehicle: 'Tu vehículo',
-    kind: 'Tipo de vehículo',
-    addDetails: 'Agregar detalles',
-    details: 'Marca y modelo',
-    detailsHint: 'Por ejemplo: Toyota Corolla 2019. Incluye el año.',
+    photo: 'Foto del vehículo',
+    photoHint: 'Que se vea completo. Guardamos la última para tu próxima reserva.',
     center: 'Centro',
     where: { 'personal-washing': '¿Dónde lavamos tu auto?', towing: '¿Dónde entregamos el vehículo?' },
-    street: 'Calle y número',
-    city: 'Ciudad',
-    zip: 'ZIP',
     auction: 'Recogida en la subasta',
     yard: 'Subasta',
     lot: 'Número de lote',
@@ -52,22 +45,17 @@ const messages = {
     confirm: 'Confirmar reserva',
     fixTitle: 'Falta un dato',
     fix: 'Completa los campos marcados para confirmar.',
-    errKind: 'Elige el tipo de vehículo.',
+    errPhoto: 'Toma una foto del vehículo.',
     errRequired: 'Completa este campo.',
     errZip: 'Escribe 5 dígitos, por ejemplo 33166.',
   },
   en: {
     title: 'Confirm',
     vehicle: 'Your vehicle',
-    kind: 'Vehicle type',
-    addDetails: 'Add details',
-    details: 'Make and model',
-    detailsHint: 'For example: Toyota Corolla 2019. Include the year.',
+    photo: 'Vehicle photo',
+    photoHint: 'Show the whole vehicle. We keep the last one for your next booking.',
     center: 'Center',
     where: { 'personal-washing': 'Where do we wash your car?', towing: 'Where do we deliver the vehicle?' },
-    street: 'Street and number',
-    city: 'City',
-    zip: 'ZIP',
     auction: 'Auction pickup',
     yard: 'Auction',
     lot: 'Lot number',
@@ -82,7 +70,7 @@ const messages = {
     confirm: 'Confirm booking',
     fixTitle: 'Something is missing',
     fix: 'Fill in the marked fields to confirm.',
-    errKind: 'Choose the vehicle type.',
+    errPhoto: 'Take a photo of the vehicle.',
     errRequired: 'Fill in this field.',
     errZip: 'Enter 5 digits, for example 33166.',
   },
@@ -99,8 +87,8 @@ export interface ConfirmBookingScreenProps {
   confirming?: boolean;
   /** Why the booking could not be created. */
   alert?: { title: string; message: string; action?: ReactNode };
-  /** The API rejected the vehicle (year/make/model): opens "Agregar detalles" with this message. */
-  vehicleError?: string;
+  /** The address block. The app uses the one wired to the phone's location and the OpenStreetMap services; stories swap it for a static one. */
+  addressPicker?: ComponentType<ConnectedAddressPickerProps>;
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -115,10 +103,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /**
- * Paso 3 de 3, one screen: vehicle type, where, (Towing) auction pickup, how to pay, total and "Confirmar reserva".
+ * Paso 3 de 3, one screen: the vehicle photo, where, (Towing) auction pickup, how to pay, total and "Confirmar reserva".
  * Everything the last booking used comes prefilled, so a returning customer only taps the button.
  */
-export function ConfirmBookingScreen({ params: given, initial, onConfirm, confirming = false, alert, vehicleError }: ConfirmBookingScreenProps) {
+export function ConfirmBookingScreen({ params: given, initial, onConfirm, confirming = false, alert, addressPicker: AddressPicker = ConnectedAddressPicker }: ConfirmBookingScreenProps) {
   const t = useT(messages);
   const locale = useLocale();
   const nav = useNav();
@@ -134,8 +122,8 @@ export function ConfirmBookingScreen({ params: given, initial, onConfirm, confir
     return { ...emptyConfirmValues, ...start, centerId };
   });
   const [submitted, setSubmitted] = useState(false);
-  const [detailsOpen, setDetailsOpen] = useState(Boolean(v.details));
   const set = (patch: Partial<ConfirmValues>) => setV((cur) => ({ ...cur, ...patch }));
+  /** Fields, coordinates, or both; `undefined` removes a coordinate. */
   const setAddress = (patch: Partial<ConfirmValues['address']>) => setV((cur) => ({ ...cur, address: { ...cur.address, ...patch } }));
 
   const missing = missingFields({ unit, ...v });
@@ -143,7 +131,6 @@ export function ConfirmBookingScreen({ params: given, initial, onConfirm, confir
   const date = params.date ? formatDateLong(params.date, locale) : '';
   const time = params.time ? formatSlotTime(params.time, locale) : '';
   const center = centers.find((c) => c.id === v.centerId);
-  const showDetails = detailsOpen || Boolean(vehicleError);
 
   const confirm = () => {
     setSubmitted(true);
@@ -178,28 +165,7 @@ export function ConfirmBookingScreen({ params: given, initial, onConfirm, confir
         )}
 
         <Section title={t.vehicle}>
-          <FilterChipGroup
-            selectionMode="single"
-            label={t.kind}
-            overflow="wrap"
-            value={v.kind}
-            onChange={(kind) => set({ kind })}
-            options={vehicleKinds.map((k) => ({ value: k.value, label: k.label[locale] }))}
-          />
-          {err('kind', t.errKind) && (
-            <Typography variant="caption" role="alert" sx={{ color: bs.status.danger.fg }}>
-              {t.errKind}
-            </Typography>
-          )}
-          {showDetails ? (
-            <TextField label={t.details} optional value={v.details} onChange={(e) => set({ details: e.target.value })} helperText={vehicleError ? undefined : t.detailsHint} error={vehicleError} autoComplete="off" />
-          ) : (
-            <Box>
-              <Button variant="quiet" size="sm" startIcon={<AddRounded />} onClick={() => setDetailsOpen(true)}>
-                {t.addDetails}
-              </Button>
-            </Box>
-          )}
+          <PhotoField label={t.photo} hint={t.photoHint} value={v.photo} onChange={(photo) => set({ photo })} error={err('photo', t.errPhoto)} />
         </Section>
 
         {unit === 'detailing' ? (
@@ -217,11 +183,7 @@ export function ConfirmBookingScreen({ params: given, initial, onConfirm, confir
           </Section>
         ) : (
           <Section title={t.where[unit]}>
-            <TextField label={t.street} value={v.address.line1} onChange={(e) => setAddress({ line1: e.target.value })} error={err('line1')} autoComplete="street-address" />
-            <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 112px', gap: 3 }}>
-              <TextField label={t.city} value={v.address.city} onChange={(e) => setAddress({ city: e.target.value })} error={err('city')} autoComplete="address-level2" />
-              <TextField label={t.zip} value={v.address.zip} onChange={(e) => setAddress({ zip: e.target.value })} error={err('zip', t.errZip)} autoComplete="postal-code" slotProps={{ htmlInput: { inputMode: 'numeric', maxLength: 10 } }} />
-            </Box>
+            <AddressPicker value={v.address} onChange={setAddress} errors={{ line1: err('line1'), city: err('city'), zip: err('zip', t.errZip) }} />
           </Section>
         )}
 

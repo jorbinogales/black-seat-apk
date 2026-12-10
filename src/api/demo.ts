@@ -25,7 +25,15 @@ const load = (): Store => {
   }
   return { users: [], currentUserId: null, bookings: [], seq: 10001 };
 };
-const save = (s: Store) => localStorage.setItem(KEY, JSON.stringify(s));
+const save = (s: Store) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    // Photos are big and localStorage is small: keep only the newest booking's photo and try again.
+    s.bookings.slice(0, -1).forEach((b) => (b.vehiclePhoto = null));
+    localStorage.setItem(KEY, JSON.stringify(s));
+  }
+};
 
 class DemoError extends Error {
   readonly statusCode: number;
@@ -129,7 +137,7 @@ function route(s: Store, method: string, path: string, body: Body, token: string
       centerId: input.centerId ?? null,
       address: input.address ?? null,
       auction: input.auction && yard ? { ...input.auction, auction: yard.auction } : null,
-      vehicle: { year: input.vehicle.year ?? 0, make: input.vehicle.make ?? '', model: input.vehicle.model ?? '', color: input.vehicle.color ?? null, kind: input.vehicle.kind, plate: input.vehicle.plate ?? null },
+      vehiclePhoto: input.vehiclePhoto ?? null,
       notes: input.notes ?? null,
       lines: [{ code: 'package', kind: 'charge', label: pkg.name, amount: pkg.price }],
       total: pkg.price,

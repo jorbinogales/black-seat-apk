@@ -25,6 +25,9 @@ export interface AddressData {
   zip: string;
   /** Landmark or instructions ("Portón negro, junto a la farmacia"). */
   reference?: string;
+  /** Where it is on the map, when known (current location, a pin, a center). */
+  lat?: number;
+  lng?: number;
 }
 
 /** "2150 NW 87th Ave, Apt 4B, Doral, FL 33172": the whole address on one line, for copying and for map links. */

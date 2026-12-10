@@ -38,4 +38,12 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Vehicle photo: <input type="file" capture> opens the camera through the WebView's file chooser (Capacitor needs CAMERA declared to do it). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Service address and "Cómo llegar": the WebView's geolocation (Capacitor asks the system for these the first time). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Phones without a camera or GPS can still book (they type the address). -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 </manifest>

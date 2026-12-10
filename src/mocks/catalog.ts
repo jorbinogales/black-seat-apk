@@ -242,7 +242,7 @@ export const centers: Center[] = [
   {
     id: 'c-doral',
     name: 'Black Seat Doral',
-    address: { line1: '8890 NW 26th St', city: 'Doral', state: 'FL', zip: '33172', reference: 'Nave 3, portón gris' },
+    address: { line1: '8890 NW 26th St', city: 'Doral', state: 'FL', zip: '33172', reference: 'Nave 3, portón gris', lat: 25.7954, lng: -80.3358 },
     phone: '(305) 555-0142',
     hours: [monSat('08:00–18:00'), closedSun],
     units: ['detailing', 'towing', 'personal-washing'],
@@ -250,7 +250,7 @@ export const centers: Center[] = [
   {
     id: 'c-brickell',
     name: 'Black Seat Brickell',
-    address: { line1: '1250 SW 1st Ave', line2: 'Level P2', city: 'Miami', state: 'FL', zip: '33130' },
+    address: { line1: '1250 SW 1st Ave', line2: 'Level P2', city: 'Miami', state: 'FL', zip: '33130', lat: 25.766, lng: -80.1955 },
     phone: '(305) 555-0177',
     hours: [monSat('09:00–19:00'), closedSun],
     units: ['detailing', 'personal-washing'],
@@ -258,7 +258,7 @@ export const centers: Center[] = [
   {
     id: 'c-hialeah',
     name: 'Black Seat Hialeah',
-    address: { line1: '1850 W 4th Ave', city: 'Hialeah', state: 'FL', zip: '33010' },
+    address: { line1: '1850 W 4th Ave', city: 'Hialeah', state: 'FL', zip: '33010', lat: 25.8586, lng: -80.2904 },
     phone: '(305) 555-0119',
     hours: [monSat('08:00–17:00'), closedSun],
     units: ['detailing', 'towing'],
@@ -266,7 +266,7 @@ export const centers: Center[] = [
   {
     id: 'c-lauderdale',
     name: 'Black Seat Fort Lauderdale',
-    address: { line1: '2200 NW 9th Ave', city: 'Fort Lauderdale', state: 'FL', zip: '33311', reference: 'Entrada por la calle lateral' },
+    address: { line1: '2200 NW 9th Ave', city: 'Fort Lauderdale', state: 'FL', zip: '33311', reference: 'Entrada por la calle lateral', lat: 26.152, lng: -80.156 },
     phone: '(954) 555-0108',
     hours: [monFri('07:00–17:00'), closedSun],
     units: ['towing', 'detailing'],

@@ -115,14 +115,10 @@ export interface WireAddress {
   state: string;
   zip: string;
   reference?: string;
-}
-export interface WireVehicle {
-  year: number;
-  make: string;
-  model: string;
-  color: string | null;
-  kind: 'sedan' | 'suv' | 'pickup' | 'hatchback' | 'van';
-  plate: string | null;
+  // TODO(api): the real API has no coordinates on addresses yet. Optional here; the app sends them when it knows them
+  // (current location or the pin the customer placed) so the crew can navigate without re-geocoding.
+  lat?: number;
+  lng?: number;
 }
 
 /** Body of POST /v1/bookings. The server computes the price: never send an amount. */
@@ -133,8 +129,12 @@ export interface CreateBookingInput {
   centerId?: string;
   address?: WireAddress;
   auction?: { yardId: string; lot: string; code: string };
-  /** year/make/model are optional here only because the MVP asks for the kind alone: see TODO(api) in `toCreateBody`. */
-  vehicle: Pick<WireVehicle, 'kind'> & Partial<Pick<WireVehicle, 'year' | 'make' | 'model'>> & { color?: string; plate?: string };
+  /**
+   * Photo of the vehicle as a JPEG data URL (≤ 1280 px, ~200 KB). Replaces the old `vehicle` object.
+   * TODO(api): the real API still expects `vehicle { kind, year, make, model }`. It needs a photo-upload endpoint
+   * (multipart or a signed URL) and a `vehiclePhotoUrl` on the booking; until then this data URL only works with the demo API.
+   */
+  vehiclePhoto: string;
   notes?: string;
   paymentMethod: WireMethod;
 }
@@ -156,7 +156,8 @@ export interface ApiBooking {
   centerId: string | null;
   address: WireAddress | null;
   auction: { auction: 'copart' | 'iaa'; yardId: string; lot: string; code: string } | null;
-  vehicle: WireVehicle;
+  /** Data URL (demo) or URL of the customer's vehicle photo. TODO(api): see `CreateBookingInput.vehiclePhoto`. */
+  vehiclePhoto: string | null;
   notes: string | null;
   lines: { code: string; kind: 'charge' | 'discount' | 'free'; label: Localized; amount: number }[];
   /** Cents. */

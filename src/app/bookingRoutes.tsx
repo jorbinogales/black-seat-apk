@@ -29,9 +29,8 @@ const messages = {
     incompleteTitle: 'Falta información en tu reserva',
     incomplete: 'Vuelve a elegir el paquete y el horario.',
     startOver: 'Empezar de nuevo',
-    vehicleTitle: 'Necesitamos la marca, el modelo y el año',
-    vehicle: 'Por ahora el sistema los pide para reservar. Escríbelos en «Marca y modelo»; los recordamos para la próxima vez.',
-    vehicleField: 'Escribe marca, modelo y año. Por ejemplo: Toyota Corolla 2019.',
+    photoTitle: 'No pudimos guardar la foto',
+    photo: 'Toma otra foto del vehículo e inténtalo de nuevo.',
     badDateTitle: 'Ese horario ya no es válido',
     badDate: 'Elige otro día u horario para continuar.',
     badDateAction: 'Cambiar horario',
@@ -46,9 +45,8 @@ const messages = {
     incompleteTitle: 'Your booking is missing something',
     incomplete: 'Choose the package and the time again.',
     startOver: 'Start over',
-    vehicleTitle: 'We need the make, model and year',
-    vehicle: 'For now the system needs them to book. Type them in "Make and model"; we remember them for next time.',
-    vehicleField: 'Enter make, model and year. For example: Toyota Corolla 2019.',
+    photoTitle: "We couldn't save the photo",
+    photo: 'Take another photo of the vehicle and try again.',
     badDateTitle: 'That time is no longer valid',
     badDate: 'Pick another day or time to continue.',
     badDateAction: 'Change time',
@@ -61,7 +59,7 @@ const messages = {
   },
 };
 
-type ConfirmState = Pick<ConfirmBookingScreenProps, 'alert' | 'vehicleError'> & { confirming: boolean };
+type ConfirmState = Pick<ConfirmBookingScreenProps, 'alert'> & { confirming: boolean };
 
 /** Confirmar: creates the booking. Card goes on to pay; "Pagar en sitio" is confirmed with the payment pending. */
 export function ConfirmBookingRoute() {
@@ -94,7 +92,7 @@ export function ConfirmBookingRoute() {
       } catch (e) {
         const errors = e instanceof ApiError && e.statusCode === 400 ? e.errors : [];
         const has = (test: (f: (typeof errors)[number]) => boolean) => errors.some(test);
-        if (has((f) => f.field.startsWith('vehicle'))) setState({ confirming: false, vehicleError: t.vehicleField, alert: { title: t.vehicleTitle, message: t.vehicle } });
+        if (has((f) => f.field.startsWith('vehicle'))) setState({ confirming: false, alert: { title: t.photoTitle, message: t.photo } });
         else if (has((f) => f.code === 'in_the_past' || f.code === 'too_far')) setState({ confirming: false, alert: { title: t.badDateTitle, message: t.badDate, action: action(t.badDateAction, nav.back) } });
         else if (has((f) => f.code.startsWith('unknown_'))) setState({ confirming: false, alert: { title: t.unavailableTitle, message: t.unavailable, action: startOver } });
         else if (errors.length) setState({ confirming: false, alert: { title: t.invalidTitle, message: t.invalid } });
