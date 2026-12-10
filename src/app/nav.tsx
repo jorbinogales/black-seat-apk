@@ -30,9 +30,7 @@ export const useNav = () => useContext(NavContext);
 export const ShellNavContext = createContext(false);
 
 /** Bottom-nav tab each root route belongs to. */
-export const tabOf: Record<string, string> = {
-  home: 'home', explore: 'explore', bookings: 'bookings', 'active-bookings': 'bookings', 'completed-bookings': 'bookings', 'cancelled-bookings': 'bookings', chat: 'chat', profile: 'profile',
-};
+export const tabOf: Record<string, string> = { home: 'home', bookings: 'bookings', profile: 'profile' };
 
 /**
  * Stack navigation on top of the History API: every `go` is a pushState, so the Android back button
@@ -56,8 +54,9 @@ export function NavProvider({ initial, children }: { initial: Route; children: R
       if ((history.state?.depth ?? 0) > 0) return history.back(), true;
       // At a tab root other than Inicio, back goes to Inicio; only Inicio (or a pre-login root) leaves the app.
       const name = routeRef.current.name;
-      // Paying a booking is a stack root (going back must not return to Resumen): back leaves it for Mis reservas.
+      // Paying and the confirmation are stack roots (going back must never return to "Confirmar" and book twice).
       if (name === 'booking-payment') return resetRef.current('bookings'), true;
+      if (name === 'booking-confirmed') return resetRef.current('home'), true;
       if (tabOf[name] && name !== 'home') return resetRef.current('home'), true;
       return false;
     };

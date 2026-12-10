@@ -133,7 +133,8 @@ export interface CreateBookingInput {
   centerId?: string;
   address?: WireAddress;
   auction?: { yardId: string; lot: string; code: string };
-  vehicle: Omit<WireVehicle, 'color' | 'plate'> & { color?: string; plate?: string };
+  /** year/make/model are optional here only because the MVP asks for the kind alone: see TODO(api) in `toCreateBody`. */
+  vehicle: Pick<WireVehicle, 'kind'> & Partial<Pick<WireVehicle, 'year' | 'make' | 'model'>> & { color?: string; plate?: string };
   notes?: string;
   paymentMethod: WireMethod;
 }

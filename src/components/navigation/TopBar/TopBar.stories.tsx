@@ -15,7 +15,7 @@ import { Showcase, Specimen } from '../../../storybook/Showcase';
 import { bs } from '../../../theme/theme';
 import { radius } from '../../../theme/tokens';
 import { IconButton } from '../../actions/IconButton/IconButton';
-import { SearchField } from '../../fields/SearchField/SearchField';
+import { TextField } from '../../fields/TextField/TextField';
 import { TopBar } from './TopBar';
 
 const m = {
@@ -114,7 +114,7 @@ function HomeHeaderDemo() {
       leading={<LocationLeading />}
       actions={<IconButton variant="filled" badge={2} label={t.notifications} icon={<NotificationsNoneRounded />} />}
     >
-      <SearchField label={t.search} hideLabel placeholder={t.searchPlaceholder} value={query} onChange={(e) => setQuery(e.target.value)} onClear={() => setQuery('')} onFilterClick={() => undefined} filterLabel={t.filters} />
+      <TextField label={t.search} hideLabel type="search" placeholder={t.searchPlaceholder} value={query} onChange={(e) => setQuery(e.target.value)} clearable onClear={() => setQuery('')} />
     </TopBar>
   );
 }

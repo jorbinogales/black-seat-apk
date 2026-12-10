@@ -8,7 +8,6 @@ import { useT } from '../../../i18n/locale';
 import { componentDocs } from '../../../storybook/docSpec';
 import { bs } from '../../../theme/theme';
 import { layout } from '../../../theme/tokens';
-import { ActionGroup } from '../../actions/ActionGroup/ActionGroup';
 import { Button } from '../../actions/Button/Button';
 import { Tag } from '../../data-display/Tag/Tag';
 import { Media } from '../../layout/Media/Media';
@@ -88,14 +87,14 @@ const m = {
 
 function ConfirmButtons({ cancel, ok, onCancel, onOk, destructive }: { cancel: string; ok: string; onCancel: () => void; onOk: () => void; destructive?: boolean }) {
   return (
-    <ActionGroup>
+    <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, width: '100%' }}>
       <Button variant="secondary" onClick={onCancel}>
         {cancel}
       </Button>
       <Button variant={destructive ? 'destructive' : 'primary'} onClick={onOk}>
         {ok}
       </Button>
-    </ActionGroup>
+    </Box>
   );
 }
 
@@ -230,7 +229,7 @@ const meta = {
             '`dismissible` (por defecto `true`): Esc, toque en el velo y arrastre hacia abajo cierran. Con `false` solo cierran las acciones de dentro: úsalo para decisiones pendientes.',
             '`showClose`: botón ✕ para hojas con contenido largo; las confirmaciones cortas ya traen Cancelar.',
             '`disablePortal` monta la hoja dentro del contenedor (marco de dispositivo, pantallas acotadas).',
-            'Dos botones de igual ancho con `ActionGroup`: secundario a la izquierda, primario (o destructivo) a la derecha, como en las referencias s38 y s81.',
+            'Dos botones de igual ancho en una rejilla de dos columnas: secundario a la izquierda, primario (o destructivo) a la derecha, como en las referencias s38 y s81.',
           ],
           states: ['Cerrado · entrando (220 ms, ease-out-expo) · abierto · arrastrando · saliendo', 'Botones y filas del cuerpo con sus propios estados'],
           tokens: [['Fondo', 'surface.raised'], ['Radio superior', 'radius.xl'], ['Velo', 'scrim'], ['Asa', 'border.strong'], ['Divisor', 'border.subtle'], ['Margen lateral', 'layout.gutter.mobile'], ['Área segura', 'layout.safeAreaBottom']],

@@ -279,3 +279,17 @@ export interface GalleryItem {
   caption: Localized;
   ratio: '1:1' | '4:5' | '4:3' | '3:4';
 }
+
+/** The five vehicle kinds the customer picks from (one tap, no make/model needed). */
+export const vehicleKinds: { value: Vehicle['kind']; label: Localized }[] = [
+  { value: 'sedan', label: { es: 'Sedán', en: 'Sedan' } },
+  { value: 'suv', label: { es: 'SUV', en: 'SUV' } },
+  { value: 'pickup', label: { es: 'Pickup', en: 'Pickup' } },
+  { value: 'hatchback', label: { es: 'Hatchback', en: 'Hatchback' } },
+  { value: 'van', label: { es: 'Van', en: 'Van' } },
+];
+export const kindLabel = (kind: Vehicle['kind'], locale: Locale) => vehicleKinds.find((k) => k.value === kind)!.label[locale];
+
+/** "SUV · 2022 Toyota RAV4", or just the kind when there is no make/model. */
+export const vehicleName = (v: Pick<Vehicle, 'year' | 'make' | 'model' | 'kind'>, locale: Locale) =>
+  [kindLabel(v.kind, locale), [v.year || '', v.make, v.model].filter(Boolean).join(' ')].filter(Boolean).join(' · ');

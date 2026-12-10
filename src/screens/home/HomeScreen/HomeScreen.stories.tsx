@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { HomeScreen } from './HomeScreen';
 
 const meta = {
-  title: 'Pantallas/Inicio y exploración/01 Inicio',
+  title: 'Pantallas/Inicio/01 Inicio',
   component: HomeScreen,
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen', device: { statusBar: 'light' } },
@@ -10,6 +10,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Predeterminado: Story = {};
-
-export const Cargando: Story = { args: { loading: true } };
+export const Predeterminado: Story = { name: 'Con próxima cita' };
+export const SinCita: Story = { name: 'Sin reservas', args: { next: null } };
+export const Cargando: Story = { args: { loadingNext: true } };

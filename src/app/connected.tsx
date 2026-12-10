@@ -58,7 +58,7 @@ export function SignUpRoute() {
   const [state, setState] = useState<Pick<SignUpScreenProps, 'fieldErrors' | 'alert'>>({});
 
   const onSubmit = useCallback<NonNullable<SignUpScreenProps['onSubmit']>>(
-    async ({ name, email, password }) => {
+    async ({ name, email, password, phone }) => {
       setState({});
       const split = splitName(name);
       if (!split) {
@@ -66,7 +66,7 @@ export function SignUpRoute() {
         return;
       }
       try {
-        await signUp({ email, password, ...split });
+        await signUp({ email, password, ...split, ...(phone && { phone }) });
         nav.reset('home');
       } catch (e) {
         if (e instanceof ApiError && e.statusCode === 409) {
@@ -78,6 +78,7 @@ export function SignUpRoute() {
           password: { key: 'password', message: t.passwordLength },
           firstName: { key: 'name', message: t.nameAndSurname },
           lastName: { key: 'name', message: t.nameAndSurname },
+          phone: { key: 'phone', message: t.phoneInvalid },
         });
         setState(Object.keys(fieldErrors).length ? { fieldErrors } : { alert: alertFor(e, t) });
       }
@@ -137,7 +138,7 @@ export function YourProfileRoute() {
     [updateProfile, t],
   );
 
-  if (!user || load === 'loading') return <ScreenSkeleton kind="form" />;
+  if (!user || load === 'loading') return <ScreenSkeleton />;
   if (load === 'error') {
     return (
       <ScreenRoot>

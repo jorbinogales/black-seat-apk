@@ -3,6 +3,7 @@ import * as auth from '../api/auth';
 import { refreshSession, setSessionLostHandler } from '../api/client';
 import { readRefreshToken } from '../api/tokenStore';
 import type { RegisterInput, UpdateMeInput, User } from '../api/types';
+import { forgetConfirmValues } from './bookingModel';
 
 export interface Session {
   /** `loading` until the stored refresh token has been tried once. */
@@ -56,6 +57,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
   const signOut = useCallback(async () => {
     await auth.logout();
+    forgetConfirmValues();
     setState({ status: 'anonymous', user: null });
   }, []);
   const reload = useCallback(async () => {

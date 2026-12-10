@@ -24,12 +24,12 @@ export interface BusinessUnitCardProps {
 
 const messages = {
   es: {
-    explore: 'Explorar',
+    explore: 'Reservar',
     place: { detailing: 'En nuestros centros', towing: 'Recogida en subasta', 'personal-washing': 'A domicilio' },
     alt: (name: string) => `Fotografía de ${name}`,
   },
   en: {
-    explore: 'Explore',
+    explore: 'Book',
     place: { detailing: 'At our centers', towing: 'Auction pickup', 'personal-washing': 'At your place' },
     alt: (name: string) => `Photo of ${name}`,
   },

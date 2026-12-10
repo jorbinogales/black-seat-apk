@@ -15,16 +15,16 @@ import { ScreenRoot } from '../shared/AccessParts';
 const messages = {
   es: {
     title: 'Detailing, grúa y lavado en un solo lugar.',
-    body: 'Reserva, sigue y paga cada servicio de tu auto desde el teléfono.',
-    start: 'Comenzar',
+    body: 'Reserva y paga el servicio de tu auto en pocos toques.',
+    start: 'Crear cuenta',
     haveAccount: '¿Ya tienes cuenta?',
     signIn: 'Inicia sesión',
     alt: (u: string) => `Foto de ${u}`,
   },
   en: {
     title: 'Detailing, towing and washing in one place.',
-    body: 'Book, track and pay for every service for your car from your phone.',
-    start: 'Get started',
+    body: 'Book and pay for your car service in a few taps.',
+    start: 'Create account',
     haveAccount: 'Already have an account?',
     signIn: 'Sign in',
     alt: (u: string) => `Photo of ${u}`,
@@ -82,7 +82,7 @@ export function WelcomeScreen({ onStart, onSignIn }: WelcomeScreenProps) {
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <Button fullWidth onClick={onStart ?? (() => nav.go('onboarding'))}>
+          <Button fullWidth onClick={onStart ?? (() => nav.go('sign-up'))}>
             {t.start}
           </Button>
           <Typography variant="body2" sx={{ textAlign: 'center', color: bs.text.secondary }}>

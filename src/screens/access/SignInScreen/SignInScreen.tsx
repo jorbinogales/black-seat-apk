@@ -10,14 +10,13 @@ import { InlineAlert } from '../../../components/feedback/InlineAlert/InlineAler
 import { useNav } from '../../../app/nav';
 import { useT } from '../../../i18n/locale';
 import { bs } from '../../../theme/theme';
-import { AuthHeading, isEmail, ScreenBody, ScreenRoot, SocialSignIn } from '../shared/AccessParts';
+import { AuthHeading, isEmail, ScreenBody, ScreenRoot } from '../shared/AccessParts';
 
 const messages = {
   es: {
     title: 'Inicia sesión',
     subtitle: 'Entra para reservar y seguir tus servicios.',
     password: 'Contraseña',
-    forgot: '¿Olvidaste tu contraseña?',
     submit: 'Iniciar sesión',
     noAccount: '¿No tienes cuenta?',
     create: 'Crea una',
@@ -25,13 +24,11 @@ const messages = {
     passwordRequired: 'Escribe tu contraseña.',
     credentialsTitle: 'No pudimos iniciar sesión',
     credentials: 'El correo o la contraseña no coinciden. Revisa los datos e inténtalo de nuevo.',
-    verb: 'inicia sesión',
   },
   en: {
     title: 'Sign in',
     subtitle: 'Sign in to book and track your services.',
     password: 'Password',
-    forgot: 'Forgot your password?',
     submit: 'Sign in',
     noAccount: "Don't have an account?",
     create: 'Create one',
@@ -39,7 +36,6 @@ const messages = {
     passwordRequired: 'Enter your password.',
     credentialsTitle: "We couldn't sign you in",
     credentials: "The email or password doesn't match. Check them and try again.",
-    verb: 'sign in',
   },
 };
 
@@ -56,12 +52,11 @@ export interface SignInScreenProps {
   credentialsError?: boolean;
   /** Submit button in its loading state. */
   loading?: boolean;
-  onForgotPassword?: () => void;
   onCreateAccount?: () => void;
 }
 
-/** Sign in: email + password, recovery link, Apple and Google. Validates locally on submit. */
-export function SignInScreen({ onSubmit, alert, defaultEmail = '', defaultPassword = '', initialSubmitted = false, credentialsError = false, loading = false, onForgotPassword, onCreateAccount }: SignInScreenProps) {
+/** Sign in: email + password. Validates locally on submit. (No password recovery in the MVP: Ayuda por WhatsApp.) */
+export function SignInScreen({ onSubmit, alert, defaultEmail = '', defaultPassword = '', initialSubmitted = false, credentialsError = false, loading = false, onCreateAccount }: SignInScreenProps) {
   const t = useT(messages);
   const nav = useNav();
   const [email, setEmail] = useState(defaultEmail);
@@ -106,19 +101,11 @@ export function SignInScreen({ onSubmit, alert, defaultEmail = '', defaultPasswo
             </InlineAlert>
           )}
           <EmailField value={email} onChange={(e) => setEmail(e.target.value)} error={emailError} placeholder="nombre@correo.com" />
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-            <PasswordField label={t.password} value={password} onChange={(e) => setPassword(e.target.value)} error={passwordError} />
-            <Box sx={{ alignSelf: 'flex-end' }}>
-              <Link variant="standalone" size="sm" onClick={onForgotPassword ?? (() => nav.go('verify-code', { next: 'new-password' }))}>
-                {t.forgot}
-              </Link>
-            </Box>
-          </Box>
+          <PasswordField label={t.password} value={password} onChange={(e) => setPassword(e.target.value)} error={passwordError} />
           <Button type="submit" fullWidth loading={busy}>
             {t.submit}
           </Button>
         </Box>
-        <SocialSignIn verb={t.verb} onSelect={() => nav.reset('home')} />
         <Typography variant="body2" sx={{ textAlign: 'center', color: bs.text.secondary, mt: 'auto' }}>
           {t.noAccount}{' '}
           <Link size="sm" onClick={onCreateAccount ?? (() => nav.go('sign-up'))}>

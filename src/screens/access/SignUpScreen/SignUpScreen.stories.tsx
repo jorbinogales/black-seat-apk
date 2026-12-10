@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SignUpScreen } from './SignUpScreen';
 
 const meta = {
-  title: 'Pantallas/Acceso/07 Crear cuenta',
+  title: 'Pantallas/Acceso/03 Crear cuenta',
   component: SignUpScreen,
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen', device: { statusBar: 'auto' } },
@@ -18,5 +18,5 @@ export const ConError: Story = {
 };
 
 export const Cargando: Story = {
-  args: { defaultName: 'Andrea Salcedo', defaultEmail: 'andrea.salcedo@example.com', defaultPassword: 'BlackSix2025', defaultAccepted: true, loading: true },
+  args: { defaultName: 'Andrea Salcedo', defaultEmail: 'andrea.salcedo@example.com', defaultPassword: 'BlackSix2025', loading: true },
 };

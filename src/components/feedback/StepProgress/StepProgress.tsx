@@ -29,34 +29,28 @@ const messages = {
     step: (n: number, total: number) => `Paso ${n} de ${total}`,
     done: 'completado',
     now: 'paso actual',
-    vehicle: 'Vehículo',
-    service: 'Servicio',
-    schedule: 'Horario',
-    payment: 'Pago',
-    confirmation: 'Confirmación',
+    package: 'Paquete',
+    when: 'Cuándo',
+    confirm: 'Confirmar',
   },
   en: {
     nav: 'Booking progress',
     step: (n: number, total: number) => `Step ${n} of ${total}`,
     done: 'completed',
     now: 'current step',
-    vehicle: 'Vehicle',
-    service: 'Service',
-    schedule: 'Schedule',
-    payment: 'Payment',
-    confirmation: 'Confirmation',
+    package: 'Package',
+    when: 'When',
+    confirm: 'Confirm',
   },
 };
 
-/** The five booking steps (Vehículo · Servicio · Horario · Pago · Confirmación) in the active language. */
+/** The three booking steps (Paquete · Cuándo · Confirmar) in the active language. */
 export function useBookingSteps(): Step[] {
   const t = useT(messages);
   return [
-    { id: 'vehicle', label: t.vehicle },
-    { id: 'service', label: t.service },
-    { id: 'schedule', label: t.schedule },
-    { id: 'payment', label: t.payment },
-    { id: 'confirmation', label: t.confirmation },
+    { id: 'package', label: t.package },
+    { id: 'when', label: t.when },
+    { id: 'confirm', label: t.confirm },
   ];
 }
 

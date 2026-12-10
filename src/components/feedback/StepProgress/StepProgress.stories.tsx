@@ -7,7 +7,6 @@ import { componentDocs } from '../../../storybook/docSpec';
 import { useStoryLabels } from '../../../storybook/labels';
 import { Showcase, Specimen } from '../../../storybook/Showcase';
 import { layout } from '../../../theme/tokens';
-import { ActionGroup } from '../../actions/ActionGroup/ActionGroup';
 import { BottomActionBar } from '../../actions/BottomActionBar/BottomActionBar';
 import { Button } from '../../actions/Button/Button';
 import { KeyValue, KeyValueList } from '../../layout/KeyValue/KeyValue';
@@ -58,14 +57,14 @@ function InteractiveDemo({ variant, startAt }: { variant?: 'responsive' | 'compa
   return (
     <Box sx={{ width: 720, maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: 6 }}>
       <StepProgress steps={steps} current={current} variant={variant} />
-      <ActionGroup align="start">
+      <Box sx={{ display: 'flex', gap: 3 }}>
         <Button variant="secondary" size="md" disabled={current === 0} onClick={() => setCurrent((c) => c - 1)}>
           {t.back}
         </Button>
         <Button size="md" disabled={current === steps.length - 1} onClick={() => setCurrent((c) => c + 1)}>
           {t.next}
         </Button>
-      </ActionGroup>
+      </Box>
     </Box>
   );
 }
@@ -82,7 +81,7 @@ function VariantsDemo() {
         </Box>
       </Specimen>
       <Specimen label={`${t.full} · ${l.states}`} direction="column" align="stretch" gap={5}>
-        {[0, 2, 4].map((i) => (
+        {[0, 1, 2].map((i) => (
           <StepProgress key={i} steps={steps} current={i} variant="full" />
         ))}
       </Specimen>
@@ -90,18 +89,18 @@ function VariantsDemo() {
   );
 }
 
-/** Booking form step 4: compact progress in the top bar on mobile. */
+/** Booking step 3 (Confirmar): compact progress in the top bar on mobile. */
 function BookingScreen() {
   const t = useT(m);
   const steps = useBookingSteps();
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
       <TopBar title={t.title} onBack={() => undefined}>
-        <StepProgress steps={steps} current={3} variant="compact" />
+        <StepProgress steps={steps} current={2} variant="compact" />
       </TopBar>
       <Box sx={{ px: `${layout.gutter.mobile}px`, py: 6, display: 'flex', flexDirection: 'column', gap: 5 }}>
         <Typography variant="h2" component="h2">
-          {steps[3].label}
+          {steps[2].label}
         </Typography>
         <KeyValueList>
           <KeyValue label={t.vehicle} value={t.vehicleValue} layout="stacked" />
@@ -125,15 +124,15 @@ const meta = {
     docs: {
       description: {
         component: componentDocs({
-          purpose: 'Muestra **en qué paso de la reserva** está la persona: Vehículo · Servicio · Horario · Pago · Confirmación. **Compacto** (“Paso 2 de 5”) en móvil y **completo** en escritorio.',
+          purpose: 'Muestra **en qué paso de la reserva** está la persona: Paquete · Cuándo · Confirmar. **Compacto** (“Paso 2 de 3”) en móvil y **completo** en escritorio.',
           anatomy: ['**Compacto**: texto “Paso N de M · nombre” y barra segmentada', '**Completo**: lista numerada con círculo (número o check), nombre y conector', '**Paso actual** y **pasos completados** marcados'],
           props: ['`variant`: `responsive` (por defecto: compacto bajo 600 px, completo desde ahí), `compact`, `full`.', '`current` es el índice (desde 0) del paso actual; los anteriores se marcan completados.', '`useBookingSteps()` devuelve los cinco pasos en el idioma activo; para otros flujos pasa tu propia lista `{ id, label }`.', 'No navega: la navegación entre pasos vive en los botones Atrás / Continuar.'],
           states: ['Completado: círculo `brand.primary` con check y conector naranja', 'Actual: círculo `brand.primary` con número y nombre en negrita', 'Pendiente: círculo con borde `border.strong` y texto secundario'],
           tokens: [['Paso hecho / actual', 'brand.primary · action.primary.fg (#111111)'], ['Paso pendiente', 'border.strong · text.secondary'], ['Conector', 'border.subtle'], ['Segmento pendiente', 'surface.muted'], ['Círculo', '28 px']],
           responsive: ['Móvil (< 600 px): compacto dentro de la barra superior o bajo el título.', 'Escritorio: lista horizontal; los conectores absorben el ancho sobrante.', 'En 320 px el compacto muestra el nombre del paso con salto de línea, sin desbordar.'],
-          a11y: ['Contenedor `nav` con nombre “Progreso de la reserva”.', 'El paso actual lleva `aria-current="step"`; completado y actual también se dicen en texto oculto.', 'El estado no depende del color: número, check y negrita lo refuerzan.', 'La barra segmentada es decorativa (`aria-hidden`); el texto “Paso 2 de 5” la sustituye.'],
-          content: [['Paso 2 de 5 · Servicio', 'Step 2 of 5 · Service'], ['Vehículo · Servicio · Horario · Pago · Confirmación', 'Vehicle · Service · Schedule · Payment · Confirmation']],
-          example: '**Ejemplo de negocio**: reserva de Detailing Completo en el paso 4 (Pago) con la barra superior de móvil y el resumen del vehículo, servicio y horario.',
+          a11y: ['Contenedor `nav` con nombre “Progreso de la reserva”.', 'El paso actual lleva `aria-current="step"`; completado y actual también se dicen en texto oculto.', 'El estado no depende del color: número, check y negrita lo refuerzan.', 'La barra segmentada es decorativa (`aria-hidden`); el texto “Paso 2 de 3” la sustituye.'],
+          content: [['Paso 2 de 3 · Cuándo', 'Step 2 of 3 · When'], ['Paquete · Cuándo · Confirmar', 'Package · When · Confirm']],
+          example: '**Ejemplo de negocio**: reserva de Detailing Completo en el paso 3 (Confirmar) con la barra superior de móvil y el resumen del vehículo, servicio y horario.',
         }),
       },
     },

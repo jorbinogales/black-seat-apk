@@ -120,12 +120,14 @@ export function PaymentPanel({ methods, value, onChange, lines, total, status, r
 
   return (
     <Box component="section" aria-label={t.method} sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-      <RadioGroup
-        label={t.method}
-        value={value}
-        onChange={(id) => onChange?.(id)}
-        options={methods.map((m) => ({ value: m.id, label: m.detail ? `${m.label[locale]} · ${m.detail[locale]}` : m.label[locale] }))}
-      />
+      {methods.length > 1 && (
+        <RadioGroup
+          label={t.method}
+          value={value}
+          onChange={(id) => onChange?.(id)}
+          options={methods.map((m) => ({ value: m.id, label: m.detail ? `${m.label[locale]} · ${m.detail[locale]}` : m.label[locale] }))}
+        />
+      )}
 
       {selected?.kind === 'card' && (
         <Box

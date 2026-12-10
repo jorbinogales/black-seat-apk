@@ -5,11 +5,10 @@ import { StepProgress, useBookingSteps } from '../../components/feedback/StepPro
 import { TopBar } from '../../components/navigation/TopBar/TopBar';
 import { bs } from '../../theme/theme';
 
-export { AddRow, IconBubble, ScreenBody, ScreenRoot, pick } from '../profile/ui';
-export type { L } from '../profile/ui';
+export { IconBubble, ScreenBody, ScreenRoot } from '../profile/ui';
 
-/** Top bar of the booking flow: back, title and the compact "Paso N de 5" progress (Vehículo → Confirmación). */
-export function BookingTopBar({ title, step, onBack, actions }: { title: ReactNode; step: 0 | 1 | 2 | 3 | 4; onBack?: () => void; actions?: ReactNode }) {
+/** Top bar of the booking flow: back, title and the compact "Paso N de 3" progress (Paquete → Cuándo → Confirmar). */
+export function BookingTopBar({ title, step, onBack, actions }: { title: ReactNode; step: 0 | 1 | 2; onBack?: () => void; actions?: ReactNode }) {
   const steps = useBookingSteps();
   const nav = useNav();
   return (

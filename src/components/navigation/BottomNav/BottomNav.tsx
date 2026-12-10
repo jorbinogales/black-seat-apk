@@ -1,17 +1,9 @@
-import ChatBubbleOutlineRounded from '@mui/icons-material/ChatBubbleOutlineRounded';
-import ChatBubbleRounded from '@mui/icons-material/ChatBubbleRounded';
 import EventNoteOutlined from '@mui/icons-material/EventNoteOutlined';
 import EventNoteRounded from '@mui/icons-material/EventNoteRounded';
-import ExploreOutlined from '@mui/icons-material/ExploreOutlined';
-import ExploreRounded from '@mui/icons-material/ExploreRounded';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
 import HomeRounded from '@mui/icons-material/HomeRounded';
 import PersonOutlineRounded from '@mui/icons-material/PersonOutlineRounded';
 import PersonRounded from '@mui/icons-material/PersonRounded';
-import TodayOutlined from '@mui/icons-material/TodayOutlined';
-import TodayRounded from '@mui/icons-material/TodayRounded';
-import WorkOutlineRounded from '@mui/icons-material/WorkOutlineRounded';
-import WorkRounded from '@mui/icons-material/WorkRounded';
 import Badge from '@mui/material/Badge';
 import BottomNavigation from '@mui/material/BottomNavigation';
 import BottomNavigationAction from '@mui/material/BottomNavigationAction';
@@ -22,10 +14,7 @@ import { useT } from '../../../i18n/locale';
 import { bs } from '../../../theme/theme';
 import { layout, radius, transition, zLayer } from '../../../theme/tokens';
 
-/** Which side of the product: `client` (cliente) or `operator` (operador). */
-export type NavSide = 'client' | 'operator';
-export type ClientDestination = 'home' | 'explore' | 'bookings' | 'chat' | 'profile';
-export type OperatorDestination = 'today' | 'jobs' | 'messages' | 'profile';
+export type ClientDestination = 'home' | 'bookings' | 'profile';
 
 export interface NavDestination {
   value: string;
@@ -43,52 +32,31 @@ const messages = {
   es: {
     nav: 'Navegación principal',
     home: 'Inicio',
-    explore: 'Explorar',
     bookings: 'Reservas',
-    chat: 'Chat',
     profile: 'Perfil',
-    today: 'Hoy',
-    jobs: 'Trabajos',
-    messages: 'Mensajes',
   },
   en: {
     nav: 'Main navigation',
     home: 'Home',
-    explore: 'Explore',
     bookings: 'Bookings',
-    chat: 'Chat',
     profile: 'Profile',
-    today: 'Today',
-    jobs: 'Jobs',
-    messages: 'Messages',
   },
 };
 
-/** Localized preset destinations for each side. Override `badge` per screen. */
-export function useNavDestinations(side: NavSide): NavDestination[] {
+/** Localized destinations of the client app: Inicio · Reservas · Perfil. Override `badge` per screen. */
+export function useNavDestinations(): NavDestination[] {
   const t = useT(messages);
-  if (side === 'operator') {
-    return [
-      { value: 'today', label: t.today, icon: <TodayOutlined />, activeIcon: <TodayRounded /> },
-      { value: 'jobs', label: t.jobs, icon: <WorkOutlineRounded />, activeIcon: <WorkRounded /> },
-      { value: 'messages', label: t.messages, icon: <ChatBubbleOutlineRounded />, activeIcon: <ChatBubbleRounded /> },
-      { value: 'profile', label: t.profile, icon: <PersonOutlineRounded />, activeIcon: <PersonRounded /> },
-    ];
-  }
   return [
     { value: 'home', label: t.home, icon: <HomeOutlined />, activeIcon: <HomeRounded /> },
-    { value: 'explore', label: t.explore, icon: <ExploreOutlined />, activeIcon: <ExploreRounded /> },
     { value: 'bookings', label: t.bookings, icon: <EventNoteOutlined />, activeIcon: <EventNoteRounded /> },
-    { value: 'chat', label: t.chat, icon: <ChatBubbleOutlineRounded />, activeIcon: <ChatBubbleRounded /> },
     { value: 'profile', label: t.profile, icon: <PersonOutlineRounded />, activeIcon: <PersonRounded /> },
   ];
 }
 
 export interface BottomNavProps {
-  /** Preset destinations: cliente (5) or operador (4). Ignored when `destinations` is given. */
-  side?: NavSide;
+  /** Custom destinations; defaults to the three client ones. */
   destinations?: NavDestination[];
-  /** Badges keyed by destination value, merged onto presets: `{ chat: 2 }`. */
+  /** Badges keyed by destination value, merged onto presets: `{ bookings: 1 }`. */
   badges?: Record<string, boolean | number>;
   value: string;
   onChange?: (value: string) => void;
@@ -98,11 +66,11 @@ export interface BottomNavProps {
 }
 
 /** Mobile bottom navigation with an orange-tinted active pill and safe-area padding. */
-export function BottomNav({ side = 'client', destinations, badges, value, onChange, position = 'sticky', shell = false }: BottomNavProps) {
+export function BottomNav({ destinations, badges, value, onChange, position = 'sticky', shell = false }: BottomNavProps) {
   const t = useT(messages);
   const nav = useNav();
   const shellOwnsNav = useContext(ShellNavContext);
-  const preset = useNavDestinations(side);
+  const preset = useNavDestinations();
   const items = (destinations ?? preset).map((d) => ({ ...d, badge: badges?.[d.value] ?? d.badge }));
   if (shellOwnsNav && !shell) return null;
   return (

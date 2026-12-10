@@ -6,7 +6,6 @@ import { componentDocs } from '../../../storybook/docSpec';
 import { bs } from '../../../theme/theme';
 import { layout } from '../../../theme/tokens';
 import { Price } from '../../data-display/Price/Price';
-import { ActionGroup } from '../ActionGroup/ActionGroup';
 import { Button } from '../Button/Button';
 import { BottomActionBar } from './BottomActionBar';
 
@@ -85,10 +84,10 @@ function GroupDemo() {
     <>
       <ScreenBody />
       <BottomActionBar>
-        <ActionGroup>
+        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, width: '100%' }}>
           <Button variant="secondary">{t.reset}</Button>
           <Button>{t.apply}</Button>
-        </ActionGroup>
+        </Box>
       </BottomActionBar>
     </>
   );

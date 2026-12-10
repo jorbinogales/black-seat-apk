@@ -6,104 +6,109 @@ import { Button } from '../components/actions/Button/Button';
 import { InlineAlert } from '../components/feedback/InlineAlert/InlineAlert';
 import { TopBar } from '../components/navigation/TopBar/TopBar';
 import type { BookingDetail } from '../domain/booking';
+import { businessUnits } from '../domain/units';
 import { useT } from '../i18n/locale';
 import { BookingConfirmedScreen } from '../screens/booking/BookingConfirmedScreen/BookingConfirmedScreen';
-import { ReceiptScreen } from '../screens/booking/ReceiptScreen/ReceiptScreen';
-import { ReviewSummaryScreen, type ReviewSummaryScreenProps } from '../screens/booking/ReviewSummaryScreen/ReviewSummaryScreen';
-import { ActiveBookingsScreen } from '../screens/bookings/ActiveBookingsScreen/ActiveBookingsScreen';
-import { CancelBookingScreen } from '../screens/bookings/CancelBookingScreen/CancelBookingScreen';
-import { CancelledBookingsScreen } from '../screens/bookings/CancelledBookingsScreen/CancelledBookingsScreen';
-import { CompletedBookingsScreen } from '../screens/bookings/CompletedBookingsScreen/CompletedBookingsScreen';
-import { LiveLocationScreen } from '../screens/bookings/LiveLocationScreen/LiveLocationScreen';
-import { TrackOrderScreen } from '../screens/bookings/TrackOrderScreen/TrackOrderScreen';
-import { findBooking } from '../screens/bookings/data';
+import { ConfirmBookingScreen, type ConfirmBookingScreenProps } from '../screens/booking/ConfirmBookingScreen/ConfirmBookingScreen';
+import { BookingDetailScreen } from '../screens/bookings/BookingDetailScreen/BookingDetailScreen';
+import { BookingsScreen } from '../screens/bookings/BookingsScreen/BookingsScreen';
+import { HomeScreen } from '../screens/home/HomeScreen/HomeScreen';
 import { ScreenBody, ScreenRoot } from '../screens/profile/ui';
 import { alertFor, apiMessages } from './apiMessages';
-import { bookingToDetail, isOnline, toCreateBody } from './bookingModel';
+import { bookingToDetail, isOnline, isUpcoming, rememberConfirmValues, toCreateBody, type ConfirmValues } from './bookingModel';
 import { useCatalog } from './catalog';
 import { useNav } from './nav';
 import { ScreenSkeleton } from './ScreenSkeleton';
 import { useSession } from './session';
-import { isServerId, useBooking, useMyBookings } from './useBookings';
+import { useBooking, useMyBookings } from './useBookings';
 
-/* Route-level wrappers of the booking flow and "Mis reservas": they call the API, the screens stay presentational. */
+/* Route-level wrappers of the booking flow, Reservas and Inicio: they call the API, the screens stay presentational. */
 
 const messages = {
   es: {
     incompleteTitle: 'Falta información en tu reserva',
-    incomplete: 'Revisa los pasos anteriores: falta elegir algo para poder reservar.',
-    incompleteAction: 'Revisar',
+    incomplete: 'Vuelve a elegir el paquete y el horario.',
+    startOver: 'Empezar de nuevo',
+    vehicleTitle: 'Necesitamos la marca, el modelo y el año',
+    vehicle: 'Por ahora el sistema los pide para reservar. Escríbelos en «Marca y modelo»; los recordamos para la próxima vez.',
+    vehicleField: 'Escribe marca, modelo y año. Por ejemplo: Toyota Corolla 2019.',
     badDateTitle: 'Ese horario ya no es válido',
-    badDate: 'La fecha y la hora deben ser futuras y de menos de un año. Elige otra para continuar.',
-    badDateAction: 'Cambiar fecha',
+    badDate: 'Elige otro día u horario para continuar.',
+    badDateAction: 'Cambiar horario',
     unavailableTitle: 'Esta opción ya no está disponible',
-    unavailable: 'El paquete o el lugar que elegiste cambió. Vuelve atrás y elige de nuevo.',
-    unavailableAction: 'Volver al paquete',
+    unavailable: 'El paquete, el centro o la subasta cambiaron. Empieza la reserva de nuevo.',
+    invalidTitle: 'Revisa los datos',
+    invalid: 'La dirección o los datos de la subasta no son válidos. Revísalos e inténtalo de nuevo.',
     loadErrorTitle: 'No pudimos cargar la reserva',
     reservation: 'Reserva',
-    bookingsTitle: 'Mis reservas',
   },
   en: {
     incompleteTitle: 'Your booking is missing something',
-    incomplete: 'Check the previous steps: something still needs to be chosen before you can book.',
-    incompleteAction: 'Review',
+    incomplete: 'Choose the package and the time again.',
+    startOver: 'Start over',
+    vehicleTitle: 'We need the make, model and year',
+    vehicle: 'For now the system needs them to book. Type them in "Make and model"; we remember them for next time.',
+    vehicleField: 'Enter make, model and year. For example: Toyota Corolla 2019.',
     badDateTitle: 'That time is no longer valid',
-    badDate: 'The date and time must be in the future and less than a year away. Pick another to continue.',
-    badDateAction: 'Change date',
+    badDate: 'Pick another day or time to continue.',
+    badDateAction: 'Change time',
     unavailableTitle: 'This option is no longer available',
-    unavailable: 'The package or place you chose has changed. Go back and choose again.',
-    unavailableAction: 'Back to package',
+    unavailable: 'The package, center or auction changed. Start the booking again.',
+    invalidTitle: 'Check the details',
+    invalid: 'The address or the auction details are not valid. Check them and try again.',
     loadErrorTitle: "We couldn't load the booking",
     reservation: 'Booking',
-    bookingsTitle: 'My bookings',
   },
 };
 
-type Params = Record<string, string>;
+type ConfirmState = Pick<ConfirmBookingScreenProps, 'alert' | 'vehicleError'> & { confirming: boolean };
 
-/** Resumen: creates the booking. Card goes on to pay; Zelle/cash are already confirmed with the payment pending. */
-export function ReviewSummaryRoute() {
+/** Confirmar: creates the booking. Card goes on to pay; "Pagar en sitio" is confirmed with the payment pending. */
+export function ConfirmBookingRoute() {
   const t = useT(messages);
   const api = useT(apiMessages);
   const nav = useNav();
-  const [state, setState] = useState<{ confirming: boolean; alert?: NonNullable<ReviewSummaryScreenProps['alert']> }>({ confirming: false });
+  const [state, setState] = useState<ConfirmState>({ confirming: false });
   const busy = useRef(false); // one tap = one booking, even before React re-renders
 
   const onConfirm = useCallback(
-    async (params: Params) => {
+    async (values: ConfirmValues) => {
       if (busy.current) return;
-      const goTo = (route: string, label: string) => (
-        <Button variant="quiet" size="sm" onClick={() => nav.go(route, params)}>
+      const p = nav.route.params ?? {};
+      const unit = businessUnits.find((u) => u === p.unit) ?? 'detailing';
+      const action = (label: string, onClick: () => void) => (
+        <Button variant="quiet" size="sm" onClick={onClick}>
           {label}
         </Button>
       );
-      const body = toCreateBody(params);
-      if (!body) return setState({ confirming: false, alert: { title: t.incompleteTitle, message: t.incomplete, action: goTo('select-vehicle', t.incompleteAction) } });
+      const startOver = action(t.startOver, () => nav.reset('home'));
+      const body = toCreateBody({ ...values, unit, packageId: p.packageId ?? '', date: p.date ?? '', time: p.time ?? '' });
+      if (!body) return setState({ confirming: false, alert: { title: t.incompleteTitle, message: t.incomplete, action: startOver } });
       busy.current = true;
       setState({ confirming: true });
       try {
         const booking = await createBooking(body);
-        // Replace the stack: going back must never land on Resumen again (a second tap would book twice).
+        rememberConfirmValues(values);
+        // Replace the stack: going back must never land on Confirmar again (a second tap would book twice).
         nav.reset(isOnline(body.paymentMethod) ? 'booking-payment' : 'booking-confirmed', { bookingId: booking.id });
       } catch (e) {
-        const codes = e instanceof ApiError && e.statusCode === 400 ? e.errors.map((f) => f.code) : [];
-        const towing = params.unit === 'towing';
-        const alert = codes.some((c) => c === 'in_the_past' || c === 'too_far')
-          ? { title: t.badDateTitle, message: t.badDate, action: goTo(towing ? 'auction-pickup' : 'schedule', t.badDateAction) }
-          : codes.some((c) => c.startsWith('unknown_'))
-            ? { title: t.unavailableTitle, message: t.unavailable, action: goTo(towing ? 'auction-pickup' : 'choose-package', t.unavailableAction) }
-            : alertFor(e, api);
-        setState({ confirming: false, alert });
+        const errors = e instanceof ApiError && e.statusCode === 400 ? e.errors : [];
+        const has = (test: (f: (typeof errors)[number]) => boolean) => errors.some(test);
+        if (has((f) => f.field.startsWith('vehicle'))) setState({ confirming: false, vehicleError: t.vehicleField, alert: { title: t.vehicleTitle, message: t.vehicle } });
+        else if (has((f) => f.code === 'in_the_past' || f.code === 'too_far')) setState({ confirming: false, alert: { title: t.badDateTitle, message: t.badDate, action: action(t.badDateAction, nav.back) } });
+        else if (has((f) => f.code.startsWith('unknown_'))) setState({ confirming: false, alert: { title: t.unavailableTitle, message: t.unavailable, action: startOver } });
+        else if (errors.length) setState({ confirming: false, alert: { title: t.invalidTitle, message: t.invalid } });
+        else setState({ confirming: false, alert: alertFor(e, api) });
       } finally {
         busy.current = false;
       }
     },
     [nav, t, api],
   );
-  return <ReviewSummaryScreen onConfirm={onConfirm} confirming={state.confirming} alert={state.alert} promo={false} />;
+  return <ConfirmBookingScreen onConfirm={onConfirm} {...state} />;
 }
 
-function LoadError({ onRetry, onBack }: { onRetry: () => void; onBack?: () => void }) {
+export function LoadError({ title, onRetry, onBack }: { title?: string; onRetry: () => void; onBack?: () => void }) {
   const t = useT(messages);
   const api = useT(apiMessages);
   const nav = useNav();
@@ -113,7 +118,7 @@ function LoadError({ onRetry, onBack }: { onRetry: () => void; onBack?: () => vo
       <ScreenBody>
         <InlineAlert
           severity="error"
-          title={t.loadErrorTitle}
+          title={title ?? t.loadErrorTitle}
           action={
             <Button variant="quiet" size="sm" onClick={onRetry}>
               {api.retry}
@@ -127,29 +132,17 @@ function LoadError({ onRetry, onBack }: { onRetry: () => void; onBack?: () => vo
   );
 }
 
-/** Loads one booking and hands the presentational screen the shape it renders. */
-function BookingGate({ id, children }: { id: string; children: (b: BookingDetail) => ReactNode }) {
-  const { user } = useSession();
-  const catalog = useCatalog();
-  const { status, booking, reload } = useBooking(id);
-  const detail = useMemo(() => (booking ? bookingToDetail(booking, user, catalog) : null), [booking, user, catalog]);
-  if (status === 'loading') return <ScreenSkeleton kind="form" />;
-  if (status === 'error' || !detail) return <LoadError onRetry={reload} />;
-  return <>{children(detail)}</>;
-}
-
 const POLL_MS = 2000;
 const POLL_FOR_MS = 30000;
 /** A card booking stays `pending_confirmation` until Stripe's webhook marks the payment paid. */
 const awaitingWebhook = (b: ApiBooking) => b.payment.method !== null && isOnline(b.payment.method) && b.status === 'pending_confirmation' && b.payment.status === 'pending';
 
-/** Reserva confirmada. After a card payment it polls the booking (2 s, up to 30 s) until the webhook flips it. */
+/** Confirmación. After a card payment it polls the booking (2 s, up to 30 s) until the webhook flips it. */
 export function BookingConfirmedRoute({ bookingId }: { bookingId?: string }) {
   const nav = useNav();
   const { user } = useSession();
   const catalog = useCatalog();
-  const serverId = isServerId(bookingId) ? bookingId : undefined;
-  const { status, booking, refresh, reload } = useBooking(serverId);
+  const { status, booking, refresh, reload } = useBooking(bookingId);
   const [gaveUp, setGaveUp] = useState(false);
   const waiting = Boolean(booking && awaitingWebhook(booking));
 
@@ -169,40 +162,47 @@ export function BookingConfirmedRoute({ bookingId }: { bookingId?: string }) {
   }, [waiting, refresh]);
 
   const detail = useMemo(() => (booking ? bookingToDetail(booking, user, catalog) : null), [booking, user, catalog]);
-  if (!serverId) return <BookingConfirmedScreen />;
-  if (status === 'loading') return <ScreenSkeleton kind="form" />;
+  if (status === 'loading' && bookingId) return <ScreenSkeleton />;
   if (status === 'error' || !detail) return <LoadError onRetry={reload} onBack={() => nav.reset('bookings')} />;
   return <BookingConfirmedScreen booking={detail} paymentState={waiting ? (gaveUp ? 'delayed' : 'processing') : undefined} />;
 }
 
-type Tab = 'active' | 'completed' | 'cancelled';
-const tabOfStatus = (s: ApiBooking['status']): Tab => (s === 'completed' ? 'completed' : s === 'cancelled' ? 'cancelled' : 'active');
-const screens = { active: ActiveBookingsScreen, completed: CompletedBookingsScreen, cancelled: CancelledBookingsScreen };
-
-/** Mis reservas (the three tabs): GET /v1/bookings, split by status. */
-export function BookingsRoute({ tab }: { tab: Tab }) {
+/** My bookings in the screens' shape, plus the load state. */
+function useMyBookingDetails() {
   const { user } = useSession();
   const catalog = useCatalog();
   const { status, bookings, reload } = useMyBookings();
-  const data = useMemo(() => {
-    const out: Record<Tab, BookingDetail[]> = { active: [], completed: [], cancelled: [] };
-    for (const b of bookings) out[tabOfStatus(b.status)].push(bookingToDetail(b, user, catalog));
-    return out;
-  }, [bookings, user, catalog]);
-  const Screen = screens[tab];
-  return <Screen bookings={data} state={status === 'loading' ? 'loading' : status === 'error' ? 'error' : 'default'} onRetry={reload} />;
+  const details = useMemo(() => bookings.map((b) => bookingToDetail(b, user, catalog)), [bookings, user, catalog]);
+  return { status, details, reload };
 }
 
-/** Detail screens: a real booking id is fetched; a prototype id keeps the mock behaviour. */
-export function TrackOrderRoute({ bookingId }: { bookingId?: string }) {
-  return isServerId(bookingId) ? <BookingGate id={bookingId}>{(b) => <TrackOrderScreen booking={b} />}</BookingGate> : <TrackOrderScreen booking={findBooking(bookingId)} />;
+/** Reservas: GET /v1/bookings, one list (upcoming first, then history). */
+export function BookingsRoute() {
+  const { status, details, reload } = useMyBookingDetails();
+  return <BookingsScreen bookings={details} state={status === 'loading' ? 'loading' : status === 'error' ? 'error' : 'default'} onRetry={reload} />;
 }
-export function ReceiptRoute({ bookingId }: { bookingId?: string }) {
-  return isServerId(bookingId) ? <BookingGate id={bookingId}>{(b) => <ReceiptScreen booking={b} />}</BookingGate> : <ReceiptScreen bookingId={bookingId} />;
+
+/** Inicio: greeting, the soonest upcoming booking (if any) and the three units. */
+export function HomeRoute() {
+  const { user } = useSession();
+  const { status, details } = useMyBookingDetails();
+  const next = useMemo(() => details.filter(isUpcoming).sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0] ?? null, [details]);
+  return <HomeScreen name={user?.firstName} next={next} loadingNext={status === 'loading'} />;
 }
-export function CancelBookingRoute({ bookingId }: { bookingId?: string }) {
-  return isServerId(bookingId) ? <BookingGate id={bookingId}>{(b) => <CancelBookingScreen booking={b} />}</BookingGate> : <CancelBookingScreen booking={findBooking(bookingId)} />;
+
+/** Loads one booking and hands the presentational screen the shape it renders. */
+function BookingGate({ id, children }: { id?: string; children: (b: BookingDetail) => ReactNode }) {
+  const { user } = useSession();
+  const catalog = useCatalog();
+  const { status, booking, reload } = useBooking(id);
+  const detail = useMemo(() => (booking ? bookingToDetail(booking, user, catalog) : null), [booking, user, catalog]);
+  if (status === 'loading' && id) return <ScreenSkeleton />;
+  if (status === 'error' || !detail) return <LoadError onRetry={reload} />;
+  return <>{children(detail)}</>;
 }
-export function LiveLocationRoute({ bookingId }: { bookingId?: string }) {
-  return isServerId(bookingId) ? <BookingGate id={bookingId}>{(b) => <LiveLocationScreen booking={b} />}</BookingGate> : <LiveLocationScreen booking={findBooking(bookingId)} />;
+
+/** Detalle de reserva: status, details, inline receipt and "Pagar" while a card payment is pending. */
+export function BookingDetailRoute({ bookingId }: { bookingId?: string }) {
+  const nav = useNav();
+  return <BookingGate id={bookingId}>{(b) => <BookingDetailScreen booking={b} onPay={() => nav.go('booking-payment', { bookingId: b.serverId ?? b.id })} />}</BookingGate>;
 }

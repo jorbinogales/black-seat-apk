@@ -1,11 +1,6 @@
-import AppleIcon from '@mui/icons-material/Apple';
-import GoogleIcon from '@mui/icons-material/Google';
 import Box, { type BoxProps } from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
-import { useT } from '../../../i18n/locale';
-import { Button } from '../../../components/actions/Button/Button';
-import { Divider } from '../../../components/layout/Divider/Divider';
 import { bs } from '../../../theme/theme';
 import { layout } from '../../../theme/tokens';
 
@@ -54,50 +49,6 @@ export function AuthHeading({ title, subtitle, align = 'start' }: { title: React
           {subtitle}
         </Typography>
       )}
-    </Box>
-  );
-}
-
-/** Concentric circle hero used by the permission screens: the icon sits on a raised disc. */
-export function HeroIcon({ children }: { children: ReactNode }) {
-  return (
-    <Box
-      aria-hidden
-      sx={{
-        width: 144,
-        height: 144,
-        borderRadius: '50%',
-        display: 'grid',
-        placeItems: 'center',
-        backgroundColor: bs.surface.subtle,
-        boxShadow: `0 0 0 14px ${bs.surface.subtle}, 0 0 0 15px ${bs.border.subtle}`,
-        m: '15px',
-      }}
-    >
-      <Box sx={{ width: 88, height: 88, borderRadius: '50%', display: 'grid', placeItems: 'center', backgroundColor: bs.surface.raised, boxShadow: bs.elevation.e2, '& svg': { fontSize: 40 } }}>{children}</Box>
-    </Box>
-  );
-}
-
-const socialMessages = {
-  es: { or: (verb: string) => `o ${verb} con`, signin: 'Continuar con', apple: 'Apple', google: 'Google' },
-  en: { or: (verb: string) => `or ${verb} with`, signin: 'Continue with', apple: 'Apple', google: 'Google' },
-};
-
-/** Apple and Google buttons under a labelled divider. */
-export function SocialSignIn({ verb, onSelect }: { verb: string; onSelect?: (provider: 'apple' | 'google') => void }) {
-  const t = useT(socialMessages);
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <Divider label={<Typography variant="body2" sx={{ color: bs.text.secondary, px: 1 }}>{t.or(verb)}</Typography>} />
-      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3 }}>
-        <Button variant="secondary" fullWidth startIcon={<AppleIcon />} aria-label={`${t.signin} ${t.apple}`} onClick={() => onSelect?.('apple')}>
-          {t.apple}
-        </Button>
-        <Button variant="secondary" fullWidth startIcon={<GoogleIcon />} aria-label={`${t.signin} ${t.google}`} onClick={() => onSelect?.('google')}>
-          {t.google}
-        </Button>
-      </Box>
     </Box>
   );
 }

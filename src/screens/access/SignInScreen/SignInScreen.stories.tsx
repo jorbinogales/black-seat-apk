@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SignInScreen } from './SignInScreen';
 
 const meta = {
-  title: 'Pantallas/Acceso/06 Iniciar sesión',
+  title: 'Pantallas/Acceso/04 Iniciar sesión',
   component: SignInScreen,
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen', device: { statusBar: 'auto' } },

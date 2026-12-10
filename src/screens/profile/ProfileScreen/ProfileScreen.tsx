@@ -1,17 +1,12 @@
-import AccountBalanceWalletOutlined from '@mui/icons-material/AccountBalanceWalletOutlined';
-import CreditCardOutlined from '@mui/icons-material/CreditCardOutlined';
-import EventNoteOutlined from '@mui/icons-material/EventNoteOutlined';
 import HelpOutlineRounded from '@mui/icons-material/HelpOutlineRounded';
 import LockOutlined from '@mui/icons-material/LockOutlined';
-import LocationOnOutlined from '@mui/icons-material/LocationOnOutlined';
 import LogoutRounded from '@mui/icons-material/LogoutRounded';
-import PersonAddAltOutlined from '@mui/icons-material/PersonAddAltOutlined';
 import PersonOutlineRounded from '@mui/icons-material/PersonOutlineRounded';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useEffect, useState } from 'react';
 import { useNav } from '../../../app/nav';
-import { useSettings } from '../../../app/settings';
+import { supportHref, useSettings } from '../../../app/settings';
 import { Button } from '../../../components/actions/Button/Button';
 import { InitialsAvatar } from '../../../components/data-display/InitialsAvatar/InitialsAvatar';
 import { ToastProvider, useToast } from '../../../components/feedback/Toast/Toast';
@@ -21,11 +16,10 @@ import { TopBar } from '../../../components/navigation/TopBar/TopBar';
 import { BottomSheet } from '../../../components/overlays/BottomSheet/BottomSheet';
 import { AppearanceSelect, type AppearanceMode } from '../../../components/preferences/AppearanceSelect/AppearanceSelect';
 import { LanguageSelect } from '../../../components/preferences/LanguageSelect/LanguageSelect';
-import { formatMoney } from '../../../i18n/format';
 import { LocaleProvider, useLocale, useT, type Locale } from '../../../i18n/locale';
 import { bs } from '../../../theme/theme';
 import { layout } from '../../../theme/tokens';
-import { user, walletBalance } from '../data';
+import { user } from '../data';
 import { ScreenRoot } from '../ui';
 
 const messages = {
@@ -33,20 +27,15 @@ const messages = {
     title: 'Perfil',
     account: 'Cuenta',
     yourProfile: 'Tu perfil',
-    addresses: 'Direcciones',
-    payments: 'Métodos de pago',
-    bookings: 'Mis reservas',
-    wallet: 'Wallet',
     prefs: 'Preferencias',
     language: 'Idioma',
     appearance: 'Apariencia',
     support: 'Ayuda y legal',
-    help: 'Centro de ayuda',
+    help: 'Ayuda por WhatsApp',
     privacy: 'Política de privacidad',
-    invite: 'Invitar amigos',
     logout: 'Cerrar sesión',
     sheetTitle: '¿Cerrar sesión?',
-    sheetBody: 'Tus reservas y tu wallet seguirán guardados en tu cuenta. Podrás volver a entrar cuando quieras.',
+    sheetBody: 'Tus reservas seguirán guardadas en tu cuenta. Podrás volver a entrar cuando quieras.',
     confirm: 'Sí, cerrar sesión',
     cancel: 'Cancelar',
     done: 'Cerraste sesión',
@@ -55,20 +44,15 @@ const messages = {
     title: 'Profile',
     account: 'Account',
     yourProfile: 'Your profile',
-    addresses: 'Addresses',
-    payments: 'Payment methods',
-    bookings: 'My bookings',
-    wallet: 'Wallet',
     prefs: 'Preferences',
     language: 'Language',
     appearance: 'Appearance',
     support: 'Help and legal',
-    help: 'Help center',
+    help: 'Help on WhatsApp',
     privacy: 'Privacy policy',
-    invite: 'Invite friends',
     logout: 'Log out',
     sheetTitle: 'Log out?',
-    sheetBody: 'Your bookings and wallet stay saved in your account. You can sign back in any time.',
+    sheetBody: 'Your bookings stay saved in your account. You can sign back in any time.',
     confirm: 'Yes, log out',
     cancel: 'Cancel',
     done: 'You are logged out',
@@ -82,6 +66,8 @@ export interface ProfileScreenProps {
   onSignOut?: () => void | Promise<void>;
   /** Opens the logout confirmation sheet on mount (story 14). */
   signOutOpen?: boolean;
+  /** WhatsApp link of "Ayuda". Defaults to the app's VITE_SUPPORT_WHATSAPP; `null` hides the row. */
+  helpHref?: string | null;
 }
 
 function GroupLabel({ children }: { children: string }) {
@@ -92,7 +78,7 @@ function GroupLabel({ children }: { children: string }) {
   );
 }
 
-function ProfileContent({ signOutOpen, account = user, onSignOut, onLocaleChange }: ProfileScreenProps & { onLocaleChange: (l: Locale) => void }) {
+function ProfileContent({ signOutOpen, account = user, onSignOut, onLocaleChange, helpHref }: ProfileScreenProps & { onLocaleChange: (l: Locale) => void }) {
   const t = useT(messages);
   const locale = useLocale();
   const toast = useToast();
@@ -106,6 +92,7 @@ function ProfileContent({ signOutOpen, account = user, onSignOut, onLocaleChange
   const [sheet, setSheet] = useState(Boolean(signOutOpen));
   const [signingOut, setSigningOut] = useState(false);
   const icon = { color: 'inherit' } as const;
+  const help = helpHref === undefined ? supportHref : helpHref;
 
   return (
     <ScreenRoot>
@@ -124,10 +111,6 @@ function ProfileContent({ signOutOpen, account = user, onSignOut, onLocaleChange
         <GroupLabel>{t.account}</GroupLabel>
         <ListGroup label={t.account}>
           <ListRow leading={<PersonOutlineRounded sx={icon} />} title={t.yourProfile} onClick={() => nav.go('your-profile')} />
-          <ListRow leading={<LocationOnOutlined sx={icon} />} title={t.addresses} onClick={() => nav.go('addresses')} />
-          <ListRow leading={<CreditCardOutlined sx={icon} />} title={t.payments} onClick={() => nav.go('payment-methods')} />
-          <ListRow leading={<EventNoteOutlined sx={icon} />} title={t.bookings} onClick={() => nav.reset('bookings')} />
-          <ListRow leading={<AccountBalanceWalletOutlined sx={icon} />} title={t.wallet} trailing={formatMoney(walletBalance, locale)} onClick={() => nav.go('wallet')} />
         </ListGroup>
 
         <GroupLabel>{t.prefs}</GroupLabel>
@@ -148,15 +131,14 @@ function ProfileContent({ signOutOpen, account = user, onSignOut, onLocaleChange
 
         <GroupLabel>{t.support}</GroupLabel>
         <ListGroup label={t.support}>
-          <ListRow leading={<HelpOutlineRounded sx={icon} />} title={t.help} onClick={() => nav.go('help-center')} />
+          {help && <ListRow leading={<HelpOutlineRounded sx={icon} />} title={t.help} onClick={() => window.open(help, '_blank', 'noopener')} />}
           <ListRow leading={<LockOutlined sx={icon} />} title={t.privacy} onClick={() => nav.go('privacy-policy')} />
-          <ListRow leading={<PersonAddAltOutlined sx={icon} />} title={t.invite} onClick={() => nav.go('invite-friends')} />
           <ListRow leading={<LogoutRounded sx={icon} />} title={t.logout} destructive divider={false} onClick={() => setSheet(true)} />
         </ListGroup>
         <Box sx={{ height: 16 }} />
       </Box>
 
-      <BottomNav side="client" value="profile" />
+      <BottomNav value="profile" />
 
       <BottomSheet
         open={sheet}
@@ -193,8 +175,8 @@ function ProfileContent({ signOutOpen, account = user, onSignOut, onLocaleChange
   );
 }
 
-/** Perfil (s69): avatar, account menu, language and appearance, help and logout, with the client BottomNav. */
-export function ProfileScreen({ signOutOpen, account, onSignOut }: ProfileScreenProps) {
+/** Perfil: avatar, Tu perfil (name/phone), language and appearance, Ayuda (WhatsApp), privacy and logout. */
+export function ProfileScreen({ signOutOpen, account, onSignOut, helpHref }: ProfileScreenProps) {
   // The language selector flips the whole screen locally; it also follows the Storybook toolbar.
   const global = useLocale();
   const nav = useNav();
@@ -208,7 +190,7 @@ export function ProfileScreen({ signOutOpen, account, onSignOut }: ProfileScreen
   return (
     <LocaleProvider locale={locale}>
       <ToastProvider offsetBottom={80}>
-        <ProfileContent signOutOpen={signOutOpen} account={account} onSignOut={onSignOut} onLocaleChange={setLocale} />
+        <ProfileContent signOutOpen={signOutOpen} account={account} onSignOut={onSignOut} onLocaleChange={setLocale} helpHref={helpHref} />
       </ToastProvider>
     </LocaleProvider>
   );
