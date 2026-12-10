@@ -1,5 +1,6 @@
 import { clearRefreshToken, getAccessToken, readRefreshToken, setAccessToken, writeRefreshToken } from './tokenStore';
 import type { Envelope, FieldError, Paged, Tokens } from './types';
+import { DEMO, demoSend, type DemoError } from './demo';
 
 /** Any failed call: HTTP error, API `FAILED`/`ERROR` envelope, or no response at all (`statusCode` 0). */
 export class ApiError extends Error {
@@ -48,6 +49,14 @@ interface Options {
 }
 
 async function send<T>(path: string, { method = 'GET', body, auth = false }: Options, token: string | null): Promise<Envelope<T>> {
+  if (DEMO) {
+    try {
+      return await demoSend<T>(path, method, body, auth ? token : null);
+    } catch (e) {
+      const d = e as DemoError;
+      throw new ApiError({ statusCode: d.statusCode, message: d.message, errors: d.errors });
+    }
+  }
   if (!baseUrl || !apiKey) throw new ApiError({ statusCode: 0, message: 'API not configured: set VITE_API_URL and VITE_API_KEY' });
   const headers: Record<string, string> = { 'x-api-key': apiKey, Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';

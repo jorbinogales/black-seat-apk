@@ -2,6 +2,7 @@ import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPayment } from '../api/bookings';
 import { ApiError } from '../api/client';
+import { DEMO } from '../api/demo';
 import type { PaymentAttempt } from '../api/types';
 import { Button } from '../components/actions/Button/Button';
 import { SkeletonGroup, SkeletonText } from '../components/feedback/Skeleton/Skeleton';
@@ -132,7 +133,7 @@ export function PaymentRoute({ bookingId }: { bookingId?: string }) {
 
   // Open (or reuse) the PaymentIntent and get its client secret.
   useEffect(() => {
-    if (!bookingId || !payable) return;
+    if (!bookingId || !payable || DEMO) return;
     let alive = true;
     setAttempt({ state: 'loading' });
     createPayment(bookingId, 'card').then(
@@ -146,6 +147,8 @@ export function PaymentRoute({ bookingId }: { bookingId?: string }) {
 
   if (status === 'loading' || (detail && !payable)) return <ScreenSkeleton />;
   if (status === 'error' || !detail) return <LoadError title={t.loadErrorTitle} onRetry={reload} onBack={() => nav.reset('bookings')} />;
+
+  if (DEMO) return <DemoPayment bookingId={bookingId!} booking={detail} onPaid={done} />;
 
   if (attempt.state === 'ready' && stripePromise) {
     return (
@@ -180,4 +183,27 @@ export function PaymentRoute({ bookingId }: { bookingId?: string }) {
       }
     />
   );
+}
+
+/** Demo mode: no Stripe. "Pagar" marks the booking paid in the in-browser API. */
+function DemoPayment({ bookingId, booking, onPaid }: { bookingId: string; booking: BookingDetail; onPaid: () => void }) {
+  const api = useT(apiMessages);
+  const [paying, setPaying] = useState(false);
+  const [alert, setAlert] = useState<PaymentScreenProps['alert']>();
+  const pay = async () => {
+    setPaying(true);
+    try {
+      await createPayment(bookingId, 'card');
+      onPaid();
+    } catch (e) {
+      setAlert(alertFor(e, api));
+      setPaying(false);
+    }
+  };
+  return <PaymentScreen booking={booking} alert={alert} secureFields={<DemoCardNote />} paying={paying} onPay={pay} />;
+}
+
+function DemoCardNote() {
+  const locale = useLocale();
+  return <p style={{ margin: 0 }}>{locale === 'es' ? 'Modo demo: no se pide tarjeta ni se hace ningún cobro.' : 'Demo mode: no card is asked for and nothing is charged.'}</p>;
 }

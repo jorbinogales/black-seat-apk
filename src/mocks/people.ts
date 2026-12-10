@@ -56,7 +56,7 @@ export const vehicles: Vehicle[] = [
 ];
 
 export const getVehicle = (id: string) => vehicles.find((x) => x.id === id)!;
-export const vehicleName = (x: Vehicle) => `${x.year} ${x.make} ${x.model}`;
+export const vehicleName = (x: Vehicle) => [x.year || '', x.make, x.model].filter(Boolean).join(' ');
 
 export const customerAddresses: CustomerAddress[] = [
   { id: 'adr-andrea-home', customerId: 'cus-andrea', label: 'home', line1: '7845 NW 36th St', line2: 'Apt 210', city: 'Doral', state: 'FL', zip: '33166', reference: 'Portón negro, junto a la farmacia' },
