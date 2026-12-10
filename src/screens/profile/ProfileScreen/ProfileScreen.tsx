@@ -1,10 +1,9 @@
 import HelpOutlineRounded from '@mui/icons-material/HelpOutlineRounded';
 import LockOutlined from '@mui/icons-material/LockOutlined';
 import LogoutRounded from '@mui/icons-material/LogoutRounded';
-import PersonOutlineRounded from '@mui/icons-material/PersonOutlineRounded';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNav } from '../../../app/nav';
 import { supportHref, useSettings } from '../../../app/settings';
 import { Button } from '../../../components/actions/Button/Button';
@@ -14,8 +13,9 @@ import { ListGroup, ListRow } from '../../../components/layout/ListRow/ListRow';
 import { BottomNav } from '../../../components/navigation/BottomNav/BottomNav';
 import { TopBar } from '../../../components/navigation/TopBar/TopBar';
 import { BottomSheet } from '../../../components/overlays/BottomSheet/BottomSheet';
-import { AppearanceSelect, type AppearanceMode } from '../../../components/preferences/AppearanceSelect/AppearanceSelect';
-import { LanguageSelect } from '../../../components/preferences/LanguageSelect/LanguageSelect';
+import type { AppearanceMode } from '../../../components/preferences/AppearanceSelect/AppearanceSelect';
+import { RadioGroup } from '../../../components/selection/Radio/Radio';
+import { visuallyHidden } from '../../../theme/a11y';
 import { LocaleProvider, useLocale, useT, type Locale } from '../../../i18n/locale';
 import { bs } from '../../../theme/theme';
 import { layout } from '../../../theme/tokens';
@@ -25,11 +25,15 @@ import { ScreenRoot } from '../ui';
 const messages = {
   es: {
     title: 'Perfil',
-    account: 'Cuenta',
     yourProfile: 'Tu perfil',
     prefs: 'Preferencias',
     language: 'Idioma',
+    spanish: 'Español',
+    english: 'English',
+    phoneTheme: 'Tema del teléfono',
     appearance: 'Apariencia',
+    light: 'Claro',
+    dark: 'Oscuro',
     support: 'Ayuda y legal',
     help: 'Ayuda por WhatsApp',
     privacy: 'Política de privacidad',
@@ -42,11 +46,15 @@ const messages = {
   },
   en: {
     title: 'Profile',
-    account: 'Account',
     yourProfile: 'Your profile',
     prefs: 'Preferences',
     language: 'Language',
+    spanish: 'Español',
+    english: 'English',
+    phoneTheme: 'Phone theme',
     appearance: 'Appearance',
+    light: 'Light',
+    dark: 'Dark',
     support: 'Help and legal',
     help: 'Help on WhatsApp',
     privacy: 'Privacy policy',
@@ -68,17 +76,28 @@ export interface ProfileScreenProps {
   signOutOpen?: boolean;
   /** WhatsApp link of "Ayuda". Defaults to the app's VITE_SUPPORT_WHATSAPP; `null` hides the row. */
   helpHref?: string | null;
+  /** Storybook only: initial appearance of the local (non-app) state. */
+  defaultAppearance?: AppearanceMode;
 }
 
 function GroupLabel({ children }: { children: string }) {
   return (
-    <Typography variant="label" component="h2" sx={{ color: bs.text.secondary, px: `${layout.gutter.mobile}px`, pt: 5, pb: 1 }}>
+    <Typography variant="label" component="h2" sx={{ color: bs.text.secondary, px: `${layout.gutter.mobile}px`, pt: 5, pb: 2 }}>
       {children}
     </Typography>
   );
 }
 
-function ProfileContent({ signOutOpen, account = user, onSignOut, onLocaleChange, helpHref }: ProfileScreenProps & { onLocaleChange: (l: Locale) => void }) {
+/** One preference question: a radio group in its own row. */
+function PrefRow({ children }: { children: ReactNode }) {
+  return (
+    <Box component="li" sx={{ listStyle: 'none', px: `${layout.gutter.mobile}px`, pt: 2, pb: 3 }}>
+      {children}
+    </Box>
+  );
+}
+
+function ProfileContent({ signOutOpen, account = user, onSignOut, onLocaleChange, helpHref, defaultAppearance = 'system' }: ProfileScreenProps & { onLocaleChange: (l: Locale) => void }) {
   const t = useT(messages);
   const locale = useLocale();
   const toast = useToast();
@@ -86,7 +105,7 @@ function ProfileContent({ signOutOpen, account = user, onSignOut, onLocaleChange
   const settings = useSettings();
   // In the app the selectors drive the app-level settings; in Storybook they stay local to the screen.
   const inApp = Boolean(nav.route.name);
-  const [localAppearance, setLocalAppearance] = useState<AppearanceMode>('system');
+  const [localAppearance, setLocalAppearance] = useState<AppearanceMode>(defaultAppearance);
   const appearance = inApp ? settings.mode : localAppearance;
   const setAppearance = inApp ? settings.setMode : setLocalAppearance;
   const [sheet, setSheet] = useState(Boolean(signOutOpen));
@@ -97,45 +116,70 @@ function ProfileContent({ signOutOpen, account = user, onSignOut, onLocaleChange
   return (
     <ScreenRoot>
       <TopBar title={t.title} align="start" />
-      <Box component="main" sx={{ display: 'flex', flexDirection: 'column' }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5, pt: 2, pb: 3, px: `${layout.gutter.mobile}px`, textAlign: 'center' }}>
-          <InitialsAvatar name={account.name} size="xl" />
-          <Typography variant="h2" component="p" sx={{ mt: 2 }}>
-            {account.name}
-          </Typography>
-          <Typography variant="body2" sx={{ color: bs.text.secondary, overflowWrap: 'anywhere' }}>
-            {account.email}
-          </Typography>
-        </Box>
-
-        <GroupLabel>{t.account}</GroupLabel>
-        <ListGroup label={t.account}>
-          <ListRow leading={<PersonOutlineRounded sx={icon} />} title={t.yourProfile} onClick={() => nav.go('your-profile')} />
+      <Box component="main" sx={{ display: 'flex', flexDirection: 'column', pt: 2 }}>
+        <ListGroup label={t.title}>
+          <ListRow
+            leading={<InitialsAvatar name={account.name} size="lg" />}
+            title={
+              <>
+                {account.name}
+                <Box component="span" sx={visuallyHidden}>
+                  . {t.yourProfile}
+                </Box>
+              </>
+            }
+            description={account.email}
+            divider={false}
+            onClick={() => nav.go('your-profile')}
+          />
         </ListGroup>
 
         <GroupLabel>{t.prefs}</GroupLabel>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, px: `${layout.gutter.mobile}px`, py: 3 }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <Typography variant="body2" component="p" sx={{ fontWeight: 600 }}>
-              {t.language}
-            </Typography>
-            <LanguageSelect value={locale} onChange={onLocaleChange} fullWidth />
-          </Box>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <Typography variant="body2" component="p" sx={{ fontWeight: 600 }}>
-              {t.appearance}
-            </Typography>
-            <AppearanceSelect value={appearance} onChange={setAppearance} fullWidth />
-          </Box>
-        </Box>
+        <ListGroup label={t.prefs}>
+          <PrefRow>
+            <RadioGroup
+              label={t.language}
+              name="language"
+              value={locale}
+              onChange={(v) => onLocaleChange(v as Locale)}
+              options={[
+                { value: 'es', label: t.spanish },
+                { value: 'en', label: t.english },
+              ]}
+            />
+          </PrefRow>
+          <PrefRow>
+            <RadioGroup
+              label={t.appearance}
+              name="appearance"
+              value={appearance}
+              onChange={(v) => setAppearance(v as AppearanceMode)}
+              options={[
+                { value: 'light', label: t.light },
+                { value: 'dark', label: t.dark },
+                { value: 'system', label: t.phoneTheme },
+              ]}
+            />
+          </PrefRow>
+        </ListGroup>
 
         <GroupLabel>{t.support}</GroupLabel>
         <ListGroup label={t.support}>
           {help && <ListRow leading={<HelpOutlineRounded sx={icon} />} title={t.help} onClick={() => window.open(help, '_blank', 'noopener')} />}
-          <ListRow leading={<LockOutlined sx={icon} />} title={t.privacy} onClick={() => nav.go('privacy-policy')} />
-          <ListRow leading={<LogoutRounded sx={icon} />} title={t.logout} destructive divider={false} onClick={() => setSheet(true)} />
+          <ListRow leading={<LockOutlined sx={icon} />} title={t.privacy} divider={false} onClick={() => nav.go('privacy-policy')} />
         </ListGroup>
-        <Box sx={{ height: 16 }} />
+
+        <Box sx={{ px: `${layout.gutter.mobile}px`, pt: 8, pb: 6 }}>
+          <Button
+            variant="secondary"
+            fullWidth
+            startIcon={<LogoutRounded />}
+            onClick={() => setSheet(true)}
+            sx={{ color: bs.status.danger.fg, borderColor: bs.status.danger.border, '@media (hover: hover)': { '&:hover': { backgroundColor: bs.status.danger.bg } } }}
+          >
+            {t.logout}
+          </Button>
+        </Box>
       </Box>
 
       <BottomNav value="profile" />
@@ -175,8 +219,8 @@ function ProfileContent({ signOutOpen, account = user, onSignOut, onLocaleChange
   );
 }
 
-/** Perfil: avatar, Tu perfil (name/phone), language and appearance, Ayuda (WhatsApp), privacy and logout. */
-export function ProfileScreen({ signOutOpen, account, onSignOut, helpHref }: ProfileScreenProps) {
+/** Perfil: compact account card (opens Tu perfil), preferences (language dropdown, phone-theme checkbox + light/dark dropdown), help and legal, and a separate logout button. */
+export function ProfileScreen({ signOutOpen, account, onSignOut, helpHref, defaultAppearance }: ProfileScreenProps) {
   // The language selector flips the whole screen locally; it also follows the Storybook toolbar.
   const global = useLocale();
   const nav = useNav();
@@ -190,7 +234,7 @@ export function ProfileScreen({ signOutOpen, account, onSignOut, helpHref }: Pro
   return (
     <LocaleProvider locale={locale}>
       <ToastProvider offsetBottom={80}>
-        <ProfileContent signOutOpen={signOutOpen} account={account} onSignOut={onSignOut} onLocaleChange={setLocale} helpHref={helpHref} />
+        <ProfileContent signOutOpen={signOutOpen} account={account} onSignOut={onSignOut} onLocaleChange={setLocale} helpHref={helpHref} defaultAppearance={defaultAppearance} />
       </ToastProvider>
     </LocaleProvider>
   );
