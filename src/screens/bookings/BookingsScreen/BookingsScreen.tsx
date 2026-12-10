@@ -1,10 +1,10 @@
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { isPayable, isUpcoming } from '../../../app/bookingModel';
+import { isUpcoming } from '../../../app/bookingModel';
 import { useNav } from '../../../app/nav';
 import { formatDateMedium } from '../../../blacksix/shared/format';
 import { Button } from '../../../components/actions/Button/Button';
-import { StatusBadge } from '../../../components/data-display/StatusBadge/StatusBadge';
+import { getStatusLabel, type BookingStatus } from '../../../domain/status';
 import { formatSlotTime } from '../../../components/date-time/TimeSlot/TimeSlot';
 import { InlineAlert } from '../../../components/feedback/InlineAlert/InlineAlert';
 import { SkeletonGroup, SkeletonListRow } from '../../../components/feedback/Skeleton/Skeleton';
@@ -57,6 +57,20 @@ export interface BookingsScreenProps {
   onRetry?: () => void;
 }
 
+const stateText = { es: { pending_confirmation: 'Sin confirmar', confirmed: 'Confirmada' }, en: { pending_confirmation: 'Not confirmed', confirmed: 'Confirmed' } };
+
+/** Plain text, no pill: confirmed in brand orange, unconfirmed in the main text color, the rest muted. */
+function BookingState({ status }: { status: BookingStatus }) {
+  const locale = useLocale();
+  const label = status === 'pending_confirmation' || status === 'confirmed' ? stateText[locale][status] : getStatusLabel('booking', status, locale);
+  const color = status === 'confirmed' ? bs.status.brand.fg : status === 'pending_confirmation' ? bs.text.primary : bs.text.secondary;
+  return (
+    <Typography variant="label" component="span" sx={{ color, fontWeight: 650, whiteSpace: 'nowrap' }}>
+      {label}
+    </Typography>
+  );
+}
+
 /** Reservas: one list, upcoming on top (soonest first) and the history below (newest first). No tabs. */
 export function BookingsScreen({ bookings = mockBookings, state = 'default', onRetry }: BookingsScreenProps) {
   const t = useT(messages);
@@ -77,7 +91,7 @@ export function BookingsScreen({ bookings = mockBookings, state = 'default', onR
               key={b.id}
               title={`${unitMeta[b.unit].name} · ${b.package.name[locale]}`}
               description={`${formatDateMedium(b.date, locale)} · ${formatSlotTime(b.time, locale)} · ${b.id}`}
-              trailing={isPayable(b) ? <StatusBadge dimension="payment" status={b.payment.status} size="sm" /> : <StatusBadge dimension="booking" status={b.status} size="sm" />}
+              trailing={<BookingState status={b.status} />}
               onClick={() => nav.go('booking-detail', { bookingId: b.serverId ?? b.id })}
             />
           ))}
