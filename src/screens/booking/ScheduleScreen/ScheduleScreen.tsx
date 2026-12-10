@@ -93,7 +93,7 @@ export function ScheduleScreen() {
           </Typography>
         ) : value.day ? (
           <Box data-tour="when-picker">
-            <AppointmentPicker value={value} onChange={onChange} start={today} today={today} getDayState={(d) => getDayState(d, unit)} slots={slots} durationMin={pkg?.durationMin} />
+            <AppointmentPicker value={value} onChange={onChange} start={today} today={today} getDayState={(d) => getDayState(d, unit)} slots={slots} durationMin={pkg?.durationMin} summary={false} />
           </Box>
         ) : (
           <Typography variant="body1">{t.none}</Typography>

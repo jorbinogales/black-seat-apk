@@ -35,6 +35,8 @@ export interface AppointmentPickerProps {
   loading?: boolean;
   /** Estimated duration of the chosen package: shows the expected end time. */
   durationMin?: number;
+  /** The "your appointment is…" box under the slots. Off hides it (it still appears if the chosen slot is taken). */
+  summary?: boolean;
   /** Offers a month calendar below the strip. */
   showCalendar?: boolean;
 }
@@ -71,7 +73,7 @@ const messages = {
  * Changing day keeps the chosen time when it exists there; if the slot is taken meanwhile the data is kept and
  * the customer picks another (the slot group explains it).
  */
-export function AppointmentPicker({ value, onChange, start, today, days = 14, getDayState, slots, loading = false, durationMin, showCalendar = false }: AppointmentPickerProps) {
+export function AppointmentPicker({ value, onChange, start, today, days = 14, getDayState, slots, loading = false, durationMin, showCalendar = false, summary = true }: AppointmentPickerProps) {
   const t = useT(messages);
   const locale = useLocale();
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -99,6 +101,7 @@ export function AppointmentPicker({ value, onChange, start, today, days = 14, ge
 
       {value.day ? <TimeSlotGroup label={t.time} slots={slots} value={value.time} onChange={pick} loading={loading} /> : null}
 
+      {(summary || slotLost) && (
       <Box
         role="status"
         aria-live="polite"
@@ -141,6 +144,7 @@ export function AppointmentPicker({ value, onChange, start, today, days = 14, ge
           )}
         </Box>
       </Box>
+      )}
     </Box>
   );
 }
