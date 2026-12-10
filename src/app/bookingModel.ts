@@ -73,6 +73,7 @@ export function toCreateBody(d: BookingDraft): CreateBookingInput | null {
   if (!d.packageId || !d.date || !d.time || Object.values(missingFields(d)).some(Boolean)) return null;
   const body: CreateBookingInput = {
     packageId: d.packageId,
+    // TODO(api): "Ahora mismo" books the next 5 minutes; the API should take an `asap` flag (and its lead time rule must allow it).
     scheduledAt: toScheduledAt(d.date, d.time),
     // TODO(api): the real API wants `vehicle { kind, year, make, model }` and has no photo upload. The MVP sends only the
     // photo (a JPEG data URL, see `CreateBookingInput.vehiclePhoto`); the API needs an upload endpoint and to drop the vehicle fields.

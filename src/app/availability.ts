@@ -32,6 +32,23 @@ export function getSlots(day: Dayjs, unit: BusinessUnit, now = dayjs()): SlotOpt
 
 export const getDayState = (day: Dayjs, unit: BusinessUnit): DayState => (getSlots(day, unit).length ? 'available' : 'closed');
 
+/**
+ * "Ahora mismo": open now if today is a working day and the current Miami time is within the unit's hours
+ * (from its first slot to one hour after its last). Returns the date and the time (next 5 minutes) to book, or null.
+ */
+export function openNow(unit: BusinessUnit, now: Date = new Date()): { date: string; time: string } | null {
+  const local = dayjs(now).tz(BOOKING_TZ);
+  const day = local.day();
+  if (day === 0) return null;
+  const hours = hoursByUnit[unit].filter((h) => !(unit === 'towing' && day === 6 && Number(h.slice(0, 2)) >= 12));
+  if (!hours.length) return null;
+  const minutes = local.hour() * 60 + local.minute();
+  const toMin = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+  if (minutes < toMin(hours[0]) || minutes >= toMin(hours[hours.length - 1]) + 60) return null;
+  const at = local.add(5 - (local.minute() % 5), 'minute');
+  return { date: at.format('YYYY-MM-DD'), time: at.format('HH:mm') };
+}
+
 /** The first bookable day and time from `from` on (two weeks ahead at most). */
 export function firstOpening(unit: BusinessUnit, from = miamiToday()): { day: Dayjs; time: string } | null {
   for (let i = 0; i < 14; i++) {

@@ -25,6 +25,7 @@ import { BookingTopBar, ScreenBody, ScreenRoot } from '../ui';
 const messages = {
   es: {
     title: 'Confirmar',
+    now: 'Ahora mismo, lo antes posible',
     vehicle: 'Tu vehículo',
     photo: 'Foto del vehículo',
     photoHint: 'Que se vea completo. Guardamos la última para tu próxima reserva.',
@@ -46,6 +47,7 @@ const messages = {
   },
   en: {
     title: 'Confirm',
+    now: 'Right now, as soon as possible',
     vehicle: 'Your vehicle',
     photo: 'Vehicle photo',
     photoHint: 'Show the whole vehicle. We keep the last one for your next booking.',
@@ -139,7 +141,7 @@ export function ConfirmBookingScreen({ params: given, initial, onConfirm, confir
               {unitMeta[unit].name} · {pkg.name[locale]}
             </Typography>
             <Typography variant="body2" sx={{ color: bs.text.secondary, fontVariantNumeric: 'tabular-nums' }}>
-              {date} · {time}
+              {params.when === 'now' ? t.now : `${date} · ${time}`}
             </Typography>
           </Card>
         )}
