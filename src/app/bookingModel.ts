@@ -56,8 +56,6 @@ export interface BookingDraft extends ConfirmValues {
 
 export const emptyConfirmValues: ConfirmValues = { photo: '', centerId: '', address: { line1: '', city: '', zip: '' }, yardId: '', lot: '', code: '', method: 'cash' };
 
-/** ZIP the API accepts (12345 or 12345-6789). */
-export const isZip = (zip: string) => /^\d{5}(-\d{4})?$/.test(zip.trim());
 
 /** Which required fields of "Confirmar" are still empty or invalid (client-side; the API has the last word). */
 export function missingFields(d: Pick<BookingDraft, 'unit'> & ConfirmValues) {
@@ -65,9 +63,8 @@ export function missingFields(d: Pick<BookingDraft, 'unit'> & ConfirmValues) {
   return {
     photo: !d.photo,
     centerId: d.unit === 'detailing' && !d.centerId,
+    // Map-only: a place counts once the map or the search resolved it to a street (city/ZIP may be missing).
     line1: where && !d.address.line1.trim(),
-    city: where && !d.address.city.trim(),
-    zip: where && !isZip(d.address.zip),
     yardId: d.unit === 'towing' && !d.yardId,
     lot: d.unit === 'towing' && !d.lot.trim(),
     code: d.unit === 'towing' && !d.code.trim(),
@@ -92,6 +89,7 @@ export function toCreateBody(d: BookingDraft): CreateBookingInput | null {
   if (d.unit === 'detailing') body.centerId = d.centerId;
   else {
     // ponytail: state fixed to FL (the service area is South Florida); add a field if the area grows.
+    // TODO(api): the API still requires city and a 5-digit zip; the map may not resolve them (send lat/lng instead).
     body.address = { line1: d.address.line1.trim(), city: d.address.city.trim(), state: 'FL', zip: d.address.zip.trim(), ...(d.address.lat !== undefined && d.address.lng !== undefined && { lat: d.address.lat, lng: d.address.lng }) };
     if (d.unit === 'towing') body.auction = { yardId: d.yardId, lot: d.lot.trim(), code: d.code.trim() };
   }

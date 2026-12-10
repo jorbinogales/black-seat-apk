@@ -47,7 +47,7 @@ try {
   assert.deepEqual(wash.address, { line1: '7845 NW 36th St', city: 'Doral', state: 'FL', zip: '33166' }); // no coordinates unless the pin gave them
   assert.deepEqual(toCreateBody({ ...base, unit: 'personal-washing', centerId: '', address: { ...address, lat: 25.8103, lng: -80.3406 } }).address.lat, 25.8103);
   assert.equal(wash.centerId, undefined);
-  assert.equal(toCreateBody({ ...base, unit: 'personal-washing', address: { ...address, zip: '331' } }), null);
+  assert.equal(toCreateBody({ ...base, unit: 'personal-washing', address: { ...address, line1: '' } }), null); // map-only: no place chosen yet
 
   const tow = { ...base, unit: 'towing', address, yardId: 'copart-medley', lot: '04217753', code: '0093' };
   assert.deepEqual(toCreateBody(tow).auction, { yardId: 'copart-medley', lot: '04217753', code: '0093' });

@@ -57,5 +57,5 @@ export const SinMapa: Story = {
 export const ConErrores: Story = {
   name: 'Campos con error',
   args: base,
-  render: () => <Demo initial={{ line1: '', city: '', zip: '331' }} errors={{ line1: 'Completa este campo.', city: 'Completa este campo.', zip: 'Escribe 5 dígitos, por ejemplo 33166.' }} />,
+  render: () => <Demo initial={{ line1: '', city: '', zip: '' }} error="Elige en el mapa dónde te atendemos." />,
 };

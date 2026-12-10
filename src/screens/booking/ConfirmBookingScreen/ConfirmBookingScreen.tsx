@@ -47,7 +47,7 @@ const messages = {
     fix: 'Completa los campos marcados para confirmar.',
     errPhoto: 'Toma una foto del vehículo.',
     errRequired: 'Completa este campo.',
-    errZip: 'Escribe 5 dígitos, por ejemplo 33166.',
+    errPlace: 'Elige en el mapa dónde te atendemos.',
   },
   en: {
     title: 'Confirm',
@@ -72,7 +72,7 @@ const messages = {
     fix: 'Fill in the marked fields to confirm.',
     errPhoto: 'Take a photo of the vehicle.',
     errRequired: 'Fill in this field.',
-    errZip: 'Enter 5 digits, for example 33166.',
+    errPlace: 'Choose on the map where we should go.',
   },
 };
 
@@ -183,7 +183,7 @@ export function ConfirmBookingScreen({ params: given, initial, onConfirm, confir
           </Section>
         ) : (
           <Section title={t.where[unit]}>
-            <AddressPicker value={v.address} onChange={setAddress} errors={{ line1: err('line1'), city: err('city'), zip: err('zip', t.errZip) }} />
+            <AddressPicker value={v.address} onChange={setAddress} error={err('line1', t.errPlace)} />
           </Section>
         )}
 

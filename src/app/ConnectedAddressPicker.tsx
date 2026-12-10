@@ -21,7 +21,7 @@ export interface ConnectedAddressPickerProps {
   value: AddressValue;
   /** Patch of the address: fields, coordinates, or both. `lat`/`lng` come as `undefined` when they no longer apply. */
   onChange: (patch: Partial<AddressValue>) => void;
-  errors?: Partial<Record<'line1' | 'city' | 'zip', string>>;
+  error?: string;
 }
 
 /**
@@ -30,7 +30,7 @@ export interface ConnectedAddressPickerProps {
  * the person can move the pin (the address is looked up when the finger lifts), search another address or tap
  * "Usar mi ubicación". Offline or without WebGL the map goes away and the three fields keep working.
  */
-export function ConnectedAddressPicker({ value, onChange, errors }: ConnectedAddressPickerProps) {
+export function ConnectedAddressPicker({ value, onChange, error }: ConnectedAddressPickerProps) {
   const t = useT(messages);
   const geo = useCurrentPosition();
   const [mapOk, setMapOk] = useState(true);
@@ -122,7 +122,7 @@ export function ConnectedAddressPicker({ value, onChange, errors }: ConnectedAdd
   return (
     <AddressPicker
       value={value}
-      errors={errors}
+      error={error}
       status={geo.status}
       onUseMyLocation={useMyLocation}
       resolving={resolving}

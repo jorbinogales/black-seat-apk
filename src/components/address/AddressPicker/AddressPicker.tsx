@@ -36,7 +36,8 @@ export interface AddressPickerProps {
   /** The person typed in a field. */
   onChange: (patch: Partial<AddressValue>) => void;
   /** Validation messages from the form. */
-  errors?: Partial<Record<'line1' | 'city' | 'zip', string>>;
+  /** Shown when no place was chosen yet. */
+  error?: string;
   /** Where the permission and the fix are. */
   status: LocationStatus;
   /** "Usar mi ubicación". */
@@ -66,21 +67,18 @@ const messages = {
     searchPlaceholder: 'Calle, lugar o ZIP',
     results: 'Resultados de la búsqueda',
     found: (n: number) => (n === 1 ? '1 resultado' : `${n} resultados`),
-    none: 'Sin resultados. Prueba con otra calle o escribe la dirección abajo.',
-    searchFailed: 'No pudimos buscar ahora. Escribe la dirección abajo.',
+    none: 'Sin resultados. Prueba con otra calle o mueve el mapa.',
+    searchFailed: 'No pudimos buscar ahora. Mueve el mapa hasta tu dirección.',
     locating: 'Buscando tu ubicación…',
     deniedTitle: 'Sin permiso de ubicación',
-    denied: 'Para usar tu ubicación actual, actívala en los ajustes del teléfono. Mientras tanto, busca o escribe tu dirección.',
+    denied: 'Para usar tu ubicación actual, actívala en los ajustes del teléfono. Mientras tanto, busca tu dirección o muévete en el mapa.',
     unavailableTitle: 'No pudimos obtener tu ubicación',
-    unavailable: 'Busca o escribe tu dirección.',
+    unavailable: 'Busca tu dirección o muévete en el mapa.',
     useMine: 'Usar mi ubicación',
     current: 'Dirección elegida',
     resolving: 'Buscando la dirección…',
     moveHint: 'Mueve el mapa para colocar el pin en el lugar exacto.',
-    noMap: 'El mapa no está disponible ahora. Escribe tu dirección en los campos.',
-    street: 'Calle y número',
-    city: 'Ciudad',
-    zip: 'ZIP',
+    noMap: 'El mapa no está disponible ahora. Busca tu dirección arriba.',
     credit: 'Mapa y búsqueda',
     copyright: '© OpenStreetMap contributors',
   },
@@ -89,21 +87,18 @@ const messages = {
     searchPlaceholder: 'Street, place or ZIP',
     results: 'Search results',
     found: (n: number) => (n === 1 ? '1 result' : `${n} results`),
-    none: 'No results. Try another street or type the address below.',
-    searchFailed: "We couldn't search right now. Type the address below.",
+    none: 'No results. Try another street or move the map.',
+    searchFailed: "We couldn't search right now. Move the map to your address.",
     locating: 'Finding your location…',
     deniedTitle: 'Location permission is off',
-    denied: 'To use your current location, turn it on in the phone settings. Meanwhile, search for or type your address.',
+    denied: 'To use your current location, turn it on in the phone settings. Meanwhile, search for your address or move the map.',
     unavailableTitle: "We couldn't get your location",
-    unavailable: 'Search for or type your address.',
+    unavailable: 'Search for your address or move the map.',
     useMine: 'Use my location',
     current: 'Chosen address',
     resolving: 'Looking up the address…',
     moveHint: 'Move the map to put the pin on the exact spot.',
-    noMap: 'The map is not available right now. Type your address in the fields.',
-    street: 'Street and number',
-    city: 'City',
-    zip: 'ZIP',
+    noMap: 'The map is not available right now. Search for your address above.',
     credit: 'Map and search',
     copyright: '© OpenStreetMap contributors',
   },
@@ -111,10 +106,10 @@ const messages = {
 
 /**
  * "¿Dónde?" for Personal Washing and Towing: the current location by default, a map to move the pin, a search for
- * another address and the street, city and ZIP fields as the always-working fallback. Presentational: the app wires
+ * another address. No typed fields: the map and the search are the only way in. Presentational: the app wires
  * the permission, the map and the geocoder (`ConnectedAddressPicker`).
  */
-export function AddressPicker({ value, onChange, errors = {}, status, onUseMyLocation, resolving = false, map, mapUnavailable = false, search }: AddressPickerProps) {
+export function AddressPicker({ value, error, status, onUseMyLocation, resolving = false, map, mapUnavailable = false, search }: AddressPickerProps) {
   const t = useT(messages);
   const q = search?.query.trim() ?? '';
   const settled = search && q.length >= 3 && !search.busy;
@@ -182,7 +177,7 @@ export function AddressPicker({ value, onChange, errors = {}, status, onUseMyLoc
         </Button>
       </Box>
 
-      {map && (value.line1 || resolving) && (
+      {(value.line1 || resolving) && (
         <Card variant="filled">
           <Box sx={{ display: 'flex', gap: 3 }}>
             <PlaceOutlined aria-hidden sx={{ fontSize: 22, mt: '1px', flexShrink: 0 }} />
@@ -207,11 +202,12 @@ export function AddressPicker({ value, onChange, errors = {}, status, onUseMyLoc
         </Card>
       )}
 
-      <TextField label={t.street} value={value.line1} onChange={(e) => onChange({ line1: e.target.value })} error={errors.line1} autoComplete="street-address" />
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 112px', gap: 3 }}>
-        <TextField label={t.city} value={value.city} onChange={(e) => onChange({ city: e.target.value })} error={errors.city} autoComplete="address-level2" />
-        <TextField label={t.zip} value={value.zip} onChange={(e) => onChange({ zip: e.target.value })} error={errors.zip} autoComplete="postal-code" slotProps={{ htmlInput: { inputMode: 'numeric', maxLength: 10 } }} />
-      </Box>
+
+      {error && (
+        <Typography variant="caption" role="alert" sx={{ color: bs.status.danger.fg }}>
+          {error}
+        </Typography>
+      )}
 
       {(search || map) && (
         <Typography variant="caption" sx={{ color: bs.text.secondary }}>
