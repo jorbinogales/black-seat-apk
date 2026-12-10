@@ -11,7 +11,7 @@ import { InlineAlert } from '../../../components/feedback/InlineAlert/InlineAler
 import { useNav } from '../../../app/nav';
 import { useT } from '../../../i18n/locale';
 import { bs } from '../../../theme/theme';
-import { AuthHeading, isEmail, ScreenBody, ScreenRoot } from '../shared/AccessParts';
+import { AuthHeading, GoogleSignIn, isEmail, ScreenBody, ScreenRoot } from '../shared/AccessParts';
 
 const messages = {
   es: {
@@ -59,10 +59,12 @@ export interface SignUpScreenProps {
   initialSubmitted?: boolean;
   loading?: boolean;
   onSignIn?: () => void;
+  /** "Continuar con Google" (app layer). Without it the screen simulates it, like the form. */
+  onGoogle?: () => void | Promise<void>;
 }
 
 /** Create account: name, email, password and an optional phone. One screen, then straight to Inicio. */
-export function SignUpScreen({ onSubmit, fieldErrors, alert, defaultName = '', defaultEmail = '', defaultPassword = '', initialSubmitted = false, loading = false, onSignIn }: SignUpScreenProps) {
+export function SignUpScreen({ onSubmit, fieldErrors, alert, defaultName = '', defaultEmail = '', defaultPassword = '', initialSubmitted = false, loading = false, onSignIn, onGoogle }: SignUpScreenProps) {
   const t = useT(messages);
   const nav = useNav();
   const [name, setName] = useState(defaultName);
@@ -71,6 +73,13 @@ export function SignUpScreen({ onSubmit, fieldErrors, alert, defaultName = '', d
   const [phone, setPhone] = useState('');
   const [submitted, setSubmitted] = useState(initialSubmitted);
   const [busy, setBusy] = useState(loading);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const google = () => {
+    if (googleBusy) return;
+    setGoogleBusy(true);
+    if (onGoogle) return void Promise.resolve(onGoogle()).finally(() => setGoogleBusy(false));
+    timer.current = window.setTimeout(() => nav.reset('home'), 800);
+  };
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -121,6 +130,7 @@ export function SignUpScreen({ onSubmit, fieldErrors, alert, defaultName = '', d
             {t.submit}
           </Button>
         </Box>
+        <GoogleSignIn onSelect={google} loading={googleBusy} />
         <Typography variant="body2" sx={{ textAlign: 'center', color: bs.text.secondary, mt: 'auto' }}>
           {t.haveAccount}{' '}
           <Link size="sm" onClick={onSignIn ?? (() => nav.go('sign-in'))}>

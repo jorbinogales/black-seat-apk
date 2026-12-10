@@ -94,6 +94,17 @@ function route(s: Store, method: string, path: string, body: Body, token: string
     s.currentUserId = u.id;
     return { user: publicUser(u), tokens: tokens(u.id) };
   }
+  if (method === 'POST' && pathname === '/auth/google') {
+    // Simulated Google account: always the same test user, created on first use.
+    const email = 'cliente.demo@gmail.com';
+    let u = s.users.find((x) => x.email === email);
+    if (!u) {
+      u = { id: 'u-google-demo', email, password: '', firstName: 'Cliente', lastName: 'Google', phone: null, role: 'CLIENT', status: 'ACTIVE', createdAt: new Date().toISOString() };
+      s.users.push(u);
+    }
+    s.currentUserId = u.id;
+    return { user: publicUser(u), tokens: tokens(u.id) };
+  }
   if (method === 'POST' && pathname === '/auth/refresh') {
     const u = s.users.find((x) => body.refreshToken === `demo-refresh-${x.id}`);
     if (!u) throw new DemoError(401, 'Invalid refresh token');

@@ -1,6 +1,10 @@
+import GoogleIcon from '@mui/icons-material/Google';
 import Box, { type BoxProps } from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
+import { useT } from '../../../i18n/locale';
+import { Divider } from '../../../components/layout/Divider/Divider';
+import { Button } from '../../../components/actions/Button/Button';
 import { bs } from '../../../theme/theme';
 import { layout } from '../../../theme/tokens';
 
@@ -49,6 +53,24 @@ export function AuthHeading({ title, subtitle, align = 'start' }: { title: React
           {subtitle}
         </Typography>
       )}
+    </Box>
+  );
+}
+
+const googleMessages = {
+  es: { or: 'o', google: 'Continuar con Google' },
+  en: { or: 'or', google: 'Continue with Google' },
+};
+
+/** "Continuar con Google" under an "o" divider. One tap: no form to fill. */
+export function GoogleSignIn({ onSelect, loading = false }: { onSelect: () => void; loading?: boolean }) {
+  const t = useT(googleMessages);
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+      <Divider label={<Typography variant="body2" sx={{ color: bs.text.secondary, px: 1 }}>{t.or}</Typography>} />
+      <Button variant="secondary" fullWidth startIcon={<GoogleIcon />} loading={loading} onClick={onSelect}>
+        {t.google}
+      </Button>
     </Box>
   );
 }

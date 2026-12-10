@@ -10,7 +10,7 @@ import { InlineAlert } from '../../../components/feedback/InlineAlert/InlineAler
 import { useNav } from '../../../app/nav';
 import { useT } from '../../../i18n/locale';
 import { bs } from '../../../theme/theme';
-import { AuthHeading, isEmail, ScreenBody, ScreenRoot } from '../shared/AccessParts';
+import { AuthHeading, GoogleSignIn, isEmail, ScreenBody, ScreenRoot } from '../shared/AccessParts';
 
 const messages = {
   es: {
@@ -53,16 +53,25 @@ export interface SignInScreenProps {
   /** Submit button in its loading state. */
   loading?: boolean;
   onCreateAccount?: () => void;
+  /** "Continuar con Google" (app layer). Without it the screen simulates it, like the form. */
+  onGoogle?: () => void | Promise<void>;
 }
 
 /** Sign in: email + password. Validates locally on submit. (No password recovery in the MVP: Ayuda por WhatsApp.) */
-export function SignInScreen({ onSubmit, alert, defaultEmail = '', defaultPassword = '', initialSubmitted = false, credentialsError = false, loading = false, onCreateAccount }: SignInScreenProps) {
+export function SignInScreen({ onSubmit, alert, defaultEmail = '', defaultPassword = '', initialSubmitted = false, credentialsError = false, loading = false, onCreateAccount, onGoogle }: SignInScreenProps) {
   const t = useT(messages);
   const nav = useNav();
   const [email, setEmail] = useState(defaultEmail);
   const [password, setPassword] = useState(defaultPassword);
   const [submitted, setSubmitted] = useState(initialSubmitted);
   const [busy, setBusy] = useState(loading);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const google = () => {
+    if (googleBusy) return;
+    setGoogleBusy(true);
+    if (onGoogle) return void Promise.resolve(onGoogle()).finally(() => setGoogleBusy(false));
+    timer.current = window.setTimeout(() => nav.reset('home'), 800);
+  };
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -106,6 +115,7 @@ export function SignInScreen({ onSubmit, alert, defaultEmail = '', defaultPasswo
             {t.submit}
           </Button>
         </Box>
+        <GoogleSignIn onSelect={google} loading={googleBusy} />
         <Typography variant="body2" sx={{ textAlign: 'center', color: bs.text.secondary, mt: 'auto' }}>
           {t.noAccount}{' '}
           <Link size="sm" onClick={onCreateAccount ?? (() => nav.go('sign-up'))}>

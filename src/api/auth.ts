@@ -10,6 +10,11 @@ async function open(path: string, body: unknown): Promise<User> {
 
 export const register = (input: RegisterInput) => open('/auth/register', input);
 export const login = (email: string, password: string) => open('/auth/login', { email, password });
+/**
+ * "Continuar con Google". Simulated for now: the demo API answers with a test Google account.
+ * TODO(api): get a Google ID token (Google Identity Services on web, Credential Manager on Android) and send it to a real POST /auth/google.
+ */
+export const loginWithGoogle = () => open('/auth/google', { idToken: 'simulated' });
 export const getMe = () => request<User>('/users/me', { auth: true });
 export const updateMe = (patch: UpdateMeInput) => request<User>('/users/me', { method: 'PATCH', body: patch, auth: true });
 

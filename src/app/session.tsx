@@ -11,6 +11,7 @@ export interface Session {
   user: User | null;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (input: RegisterInput) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   /** Re-reads GET /users/me into the session. */
   reload: () => Promise<User>;
@@ -55,6 +56,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signUp = useCallback(async (input: RegisterInput) => {
     setState({ status: 'authenticated', user: await auth.register(input) });
   }, []);
+  const signInWithGoogle = useCallback(async () => {
+    setState({ status: 'authenticated', user: await auth.loginWithGoogle() });
+  }, []);
   const signOut = useCallback(async () => {
     await auth.logout();
     forgetConfirmValues();
@@ -71,6 +75,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return user;
   }, []);
 
-  const value = useMemo(() => ({ ...state, signIn, signUp, signOut, reload, updateProfile }), [state, signIn, signUp, signOut, reload, updateProfile]);
+  const value = useMemo(() => ({ ...state, signIn, signUp, signInWithGoogle, signOut, reload, updateProfile }), [state, signIn, signUp, signInWithGoogle, signOut, reload, updateProfile]);
   return <SessionContext value={value}>{children}</SessionContext>;
 }

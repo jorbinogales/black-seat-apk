@@ -29,6 +29,22 @@ export function splitName(full: string): { firstName: string; lastName: string }
   return firstName && lastName ? { firstName, lastName } : null;
 }
 
+/** "Continuar con Google" on both sign-in and sign-up: one tap, then Inicio. */
+function useGoogle(setState: (s: { alert?: { title?: string; message: string } }) => void) {
+  const t = useT(apiMessages);
+  const nav = useNav();
+  const { signInWithGoogle } = useSession();
+  return useCallback(async () => {
+    setState({});
+    try {
+      await signInWithGoogle();
+      nav.reset('home');
+    } catch (e) {
+      setState({ alert: alertFor(e, t) });
+    }
+  }, [signInWithGoogle, nav, t, setState]);
+}
+
 export function SignInRoute() {
   const t = useT(apiMessages);
   const nav = useNav();
@@ -48,7 +64,8 @@ export function SignInRoute() {
     },
     [signIn, nav, t],
   );
-  return <SignInScreen onSubmit={onSubmit} {...state} />;
+  const onGoogle = useGoogle(setState);
+  return <SignInScreen onSubmit={onSubmit} onGoogle={onGoogle} {...state} />;
 }
 
 export function SignUpRoute() {
@@ -85,7 +102,8 @@ export function SignUpRoute() {
     },
     [signUp, nav, t],
   );
-  return <SignUpScreen onSubmit={onSubmit} {...state} />;
+  const onGoogle = useGoogle(setState);
+  return <SignUpScreen onSubmit={onSubmit} onGoogle={onGoogle} {...state} />;
 }
 
 export function ProfileRoute() {
