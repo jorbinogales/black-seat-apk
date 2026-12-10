@@ -8,9 +8,9 @@ import type { BusinessUnit } from '../domain/units';
 const p = (name: string) => `/photos/${name}.jpg`;
 
 export const unitPhoto: Record<BusinessUnit, string> = {
-  detailing: p('detailing-polish'),
-  towing: p('tow-black-truck'),
-  'personal-washing': p('wash-driveway'),
+  detailing: p('unit-detailing'),
+  towing: p('unit-towing'),
+  'personal-washing': p('unit-washing'),
 };
 
 export const centerPhoto: Record<string, string> = {
@@ -76,9 +76,9 @@ export const demoVideoSrc: Record<string, string> = {
   'v-interior': '/videos/v-interior.mp4',
 };
 
-/** Welcome collage: black and gray only: the three photos are desaturated so no color (orange included) shows. */
+/** Welcome collage: orange and black. Detailing is a tall crop for the left tile; the other two reuse the unit photos (cover-cropped). */
 export const welcomePhoto: Record<BusinessUnit, string> = {
-  detailing: '/photos/welcome-detailing.jpg',
-  towing: '/photos/welcome-towing.jpg',
-  'personal-washing': '/photos/welcome-washing.jpg',
+  detailing: p('welcome-detailing'),
+  towing: p('unit-towing'),
+  'personal-washing': p('unit-washing'),
 };

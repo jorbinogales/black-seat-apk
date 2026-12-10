@@ -18,11 +18,9 @@ All photos are from Unsplash, licensed under the [Unsplash License](https://unsp
 | `detailing-showroom.jpg` | Ahmad Kodier | https://unsplash.com/photos/a2I0FYazAdQ | https://images.unsplash.com/photo-1787178605090-8532e8a6ba00 |
 | `wash-blue-foam.jpg` | Lorenzo Hamers | https://unsplash.com/photos/A9NU9_PvJIw | https://images.unsplash.com/photo-1704796141009-5ed5cc8ca5f3 |
 | `wash-hand.jpg` | Brad Starkey | https://unsplash.com/photos/eP8h7YVhFHk | https://images.unsplash.com/photo-1607860108855-64acf2078ed9 |
-| `wash-driveway.jpg` | Erik Mclean | https://unsplash.com/photos/u7B2HTbzVko | https://images.unsplash.com/photo-1592365559101-19adfefdf294 |
 | `tow-pickup.jpg` | Zanelle Lofty-Eaton | https://unsplash.com/photos/jEPQKAijobQ | https://images.unsplash.com/photo-1698998882426-39a6609ab10a |
 | `tow-flatbed-road.jpg` | fr0ggy5 | https://unsplash.com/photos/Q7shv9IN7cc | https://images.unsplash.com/photo-1730514785075-b065c757b653 |
 | `tow-road-suv.jpg` | fr0ggy5 | https://unsplash.com/photos/HZ_6ktzQWZ0 | https://images.unsplash.com/photo-1730514784243-f0e7f09c9f50 |
-| `tow-black-truck.jpg` | Jonathan Cooper | https://unsplash.com/photos/UXoVuDFkHUY | https://images.unsplash.com/photo-1601508836900-ee2aa7840a7b |
 | `tow-flatbed-green.jpg` | Ali Ananta | https://unsplash.com/photos/iJGax56o5yU | https://images.unsplash.com/photo-1764200458388-65c4b0c19a95 |
 | `tow-carrier.jpg` | Cooper White | https://unsplash.com/photos/q36Yp9RpHa0 | https://images.unsplash.com/photo-1761917904658-2a9ecb84a169 |
 | `tow-yard-rig.jpg` | janilson furtado | https://unsplash.com/photos/rTuGrnWguR4 | https://images.unsplash.com/photo-1777734795520-e18b5e40de5b |
@@ -40,11 +38,12 @@ Mixkit free stock video, Mixkit License (free for commercial use, no attribution
 | v-bay.mp4 | https://mixkit.co/free-stock-video/man-carefully-polishing-the-front-of-a-shiny-car-47834/ |
 | v-interior.mp4 | https://mixkit.co/free-stock-video/man-carefully-cleaning-a-leather-interior-of-a-car-47832/ |
 
-## Welcome screen (black and gray set)
+## Business-unit photos (Home cards and Welcome collage)
 
-Unsplash License (free commercial use, no attribution required). All three are grayscale versions: welcome-detailing.jpg from detailing-garage.jpg, welcome-towing.jpg from tow-black-truck.jpg.
+Orange and black set, Unsplash License. Cropped from the originals (never hotlinked); `unit-*` are 1:1 crops, `welcome-detailing.jpg` is a tall crop of the same frame as `unit-detailing.jpg`. The Welcome collage reuses `unit-towing.jpg` and `unit-washing.jpg`.
 
-| File | Unsplash photo |
-|---|---|
-| welcome-washing.jpg | https://images.unsplash.com/photo-1605164598708-25701594473e (black car in foam inside a gray wash bay) |
-
+| File | Photographer | Source | Original image |
+|---|---|---|---|
+| `unit-detailing.jpg`, `welcome-detailing.jpg` | Subhaan Saleem | https://unsplash.com/photos/E4iNItuV8bM | https://images.unsplash.com/photo-1619064852760-b919a6cee318 |
+| `unit-towing.jpg` | Haberdoedas | https://unsplash.com/photos/cMk3LRoJj2Y | https://images.unsplash.com/photo-1738101996181-f4503ebaec70 |
+| `unit-washing.jpg` | Bruno da Costa | https://unsplash.com/photos/IJeOEc3zCQ0 | https://images.unsplash.com/photo-1793959232585-990d677453b8 |
