@@ -12,7 +12,6 @@ import { visuallyHidden } from '../../../theme/a11y';
 import { bs } from '../../../theme/theme';
 import { radius, transition } from '../../../theme/tokens';
 import { Button } from '../../actions/Button/Button';
-import { Link } from '../../actions/Link/Link';
 import { InlineAlert } from '../../feedback/InlineAlert/InlineAlert';
 import { TextField } from '../../fields/TextField/TextField';
 import { Card } from '../../layout/Card/Card';
@@ -42,8 +41,6 @@ export interface AddressPickerProps {
   status: LocationStatus;
   /** "Usar mi ubicación". */
   onUseMyLocation: () => void;
-  /** Opens the system location settings when the phone's location is off (Android app). */
-  onTurnOnLocation?: () => void;
   /** The pin was moved and the street under it is being looked up. */
   resolving?: boolean;
   /** Map block (`OsmMap` with the center pin). Omit it and the form works alone. */
@@ -72,9 +69,6 @@ const messages = {
     none: 'Sin resultados. Prueba con otra calle o mueve el mapa.',
     searchFailed: 'No pudimos buscar ahora. Mueve el mapa hasta tu dirección.',
     locating: 'Buscando tu ubicación…',
-    offTitle: 'La ubicación del teléfono está apagada',
-    off: 'Actívala para usar tu ubicación actual, o mueve el mapa hasta tu dirección.',
-    turnOn: 'Activar ubicación',
     deniedTitle: 'Sin permiso de ubicación',
     denied: 'Para usar tu ubicación actual, actívala en los ajustes del teléfono. Mientras tanto, busca tu dirección o muévete en el mapa.',
     unavailableTitle: 'No pudimos obtener tu ubicación',
@@ -84,8 +78,6 @@ const messages = {
     resolving: 'Buscando la dirección…',
     moveHint: 'Mueve el mapa para colocar el pin en el lugar exacto.',
     noMap: 'El mapa no está disponible ahora. Busca tu dirección arriba.',
-    credit: 'Mapa y búsqueda',
-    copyright: '© OpenStreetMap contributors',
   },
   en: {
     searchLabel: 'Search another address',
@@ -95,9 +87,6 @@ const messages = {
     none: 'No results. Try another street or move the map.',
     searchFailed: "We couldn't search right now. Move the map to your address.",
     locating: 'Finding your location…',
-    offTitle: "The phone's location is off",
-    off: 'Turn it on to use your current location, or move the map to your address.',
-    turnOn: 'Turn on location',
     deniedTitle: 'Location permission is off',
     denied: 'To use your current location, turn it on in the phone settings. Meanwhile, search for your address or move the map.',
     unavailableTitle: "We couldn't get your location",
@@ -107,8 +96,6 @@ const messages = {
     resolving: 'Looking up the address…',
     moveHint: 'Move the map to put the pin on the exact spot.',
     noMap: 'The map is not available right now. Search for your address above.',
-    credit: 'Map and search',
-    copyright: '© OpenStreetMap contributors',
   },
 };
 
@@ -117,7 +104,7 @@ const messages = {
  * another address. No typed fields: the map and the search are the only way in. Presentational: the app wires
  * the permission, the map and the geocoder (`ConnectedAddressPicker`).
  */
-export function AddressPicker({ value, error, status, onUseMyLocation, onTurnOnLocation, resolving = false, map, mapUnavailable = false, search }: AddressPickerProps) {
+export function AddressPicker({ value, error, status, onUseMyLocation, resolving = false, map, mapUnavailable = false, search }: AddressPickerProps) {
   const t = useT(messages);
   const q = search?.query.trim() ?? '';
   const settled = search && q.length >= 3 && !search.busy;
@@ -174,21 +161,6 @@ export function AddressPicker({ value, error, status, onUseMyLocation, onTurnOnL
         </Button>
       </Box>
 
-      {status === 'off' && (
-        <InlineAlert
-          severity="warning"
-          title={t.offTitle}
-          action={
-            onTurnOnLocation && (
-              <Button variant="quiet" size="sm" onClick={onTurnOnLocation}>
-                {t.turnOn}
-              </Button>
-            )
-          }
-        >
-          {t.off}
-        </InlineAlert>
-      )}
       {status === 'denied' && (
         <InlineAlert severity="warning" title={t.deniedTitle}>
           {t.denied}
@@ -232,14 +204,6 @@ export function AddressPicker({ value, error, status, onUseMyLocation, onTurnOnL
         </Typography>
       )}
 
-      {(search || map) && (
-        <Typography variant="caption" sx={{ color: bs.text.secondary }}>
-          {t.credit}:{' '}
-          <Link variant="inline" size="sm" href="https://www.openstreetmap.org/copyright" external>
-            {t.copyright}
-          </Link>
-        </Typography>
-      )}
     </Box>
   );
 }

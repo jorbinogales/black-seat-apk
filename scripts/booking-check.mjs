@@ -49,9 +49,10 @@ try {
   assert.equal(wash.centerId, undefined);
   assert.equal(toCreateBody({ ...base, unit: 'personal-washing', address: { ...address, line1: '' } }), null); // map-only: no place chosen yet
 
-  const tow = { ...base, unit: 'towing', address, yardId: 'copart-medley', lot: '04217753', code: '0093' };
-  assert.deepEqual(toCreateBody(tow).auction, { yardId: 'copart-medley', lot: '04217753', code: '0093' });
-  assert.equal(toCreateBody({ ...tow, code: '' }), null);
+  // Towing: only the map address, no auction data.
+  const tow = toCreateBody({ ...base, unit: 'towing', address });
+  assert.equal(tow.auction, undefined);
+  assert.equal(tow.address.line1, address.line1.trim());
 
   console.log('booking-check: all assertions passed');
 } finally {

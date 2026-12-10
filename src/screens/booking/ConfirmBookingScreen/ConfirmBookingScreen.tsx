@@ -6,14 +6,13 @@ import { emptyConfirmValues, missingFields, recallConfirmValues, type ConfirmVal
 import { useCatalog } from '../../../app/catalog';
 import { ConnectedAddressPicker, type ConnectedAddressPickerProps } from '../../../app/ConnectedAddressPicker';
 import { useNav } from '../../../app/nav';
-import { auctionLabel, formatDateLong } from '../../../blacksix/shared/format';
+import { formatDateLong } from '../../../blacksix/shared/format';
 import { BottomActionBar } from '../../../components/actions/BottomActionBar/BottomActionBar';
 import { Button } from '../../../components/actions/Button/Button';
 import { formatAddress } from '../../../components/address/LocationCard/LocationCard';
 import { Price } from '../../../components/data-display/Price/Price';
 import { formatSlotTime } from '../../../components/date-time/TimeSlot/TimeSlot';
 import { InlineAlert } from '../../../components/feedback/InlineAlert/InlineAlert';
-import { CodeField } from '../../../components/fields/CodeField/CodeField';
 import { PhotoField } from '../../../components/fields/PhotoField/PhotoField';
 import { Card } from '../../../components/layout/Card/Card';
 import { RadioGroup } from '../../../components/selection/Radio/Radio';
@@ -31,10 +30,6 @@ const messages = {
     photoHint: 'Que se vea completo. Guardamos la última para tu próxima reserva.',
     center: 'Centro',
     where: { 'personal-washing': '¿Dónde lavamos tu auto?', towing: '¿Dónde entregamos el vehículo?' },
-    auction: 'Recogida en la subasta',
-    yard: 'Subasta',
-    lot: 'Número de lote',
-    code: 'Código de recogida',
     pay: 'Cómo pagas',
     card: 'Tarjeta',
     cardHint: 'Pagas ahora, en la siguiente pantalla, con pago seguro.',
@@ -56,10 +51,6 @@ const messages = {
     photoHint: 'Show the whole vehicle. We keep the last one for your next booking.',
     center: 'Center',
     where: { 'personal-washing': 'Where do we wash your car?', towing: 'Where do we deliver the vehicle?' },
-    auction: 'Auction pickup',
-    yard: 'Auction',
-    lot: 'Lot number',
-    code: 'Pickup code',
     pay: 'How you pay',
     card: 'Card',
     cardHint: 'Pay now, on the next screen, with secure payment.',
@@ -103,7 +94,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /**
- * Paso 3 de 3, one screen: the vehicle photo, where, (Towing) auction pickup, how to pay, total and "Confirmar reserva".
+ * Paso 3 de 3, one screen: the vehicle photo, where, how to pay, total and "Confirmar reserva".
  * Everything the last booking used comes prefilled, so a returning customer only taps the button.
  */
 export function ConfirmBookingScreen({ params: given, initial, onConfirm, confirming = false, alert, addressPicker: AddressPicker = ConnectedAddressPicker }: ConfirmBookingScreenProps) {
@@ -187,15 +178,6 @@ export function ConfirmBookingScreen({ params: given, initial, onConfirm, confir
           </Section>
         )}
 
-        {unit === 'towing' && (
-          <Section title={t.auction}>
-            <Select label={t.yard} value={v.yardId} onChange={(yardId) => set({ yardId })} options={catalog.yards.map((y) => ({ value: y.id, label: `${auctionLabel[y.auction]} · ${y.name.replace(/^(Copart|IAA) /, '')}` }))} error={err('yardId')} />
-            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3 }}>
-              <CodeField label={t.lot} value={v.lot} onChange={(lot) => set({ lot })} charset="alphanumeric" maxLength={20} error={err('lot')} />
-              <CodeField label={t.code} value={v.code} onChange={(code) => set({ code })} charset="alphanumeric" maxLength={20} error={err('code')} />
-            </Box>
-          </Section>
-        )}
 
         <RadioGroup
           label={t.pay}

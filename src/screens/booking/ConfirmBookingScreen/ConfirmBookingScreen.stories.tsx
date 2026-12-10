@@ -31,7 +31,7 @@ export const PersonalWashing: Story = {
 };
 export const Towing: Story = {
   name: 'Towing',
-  args: { params: { unit: 'towing', packageId: 'tow-local', date: '2026-12-14', time: '08:00' }, initial: { ...remembered, yardId: 'copart-medley', lot: '04217753', code: '0093', method: 'card' } },
+  args: { params: { unit: 'towing', packageId: 'tow-local', date: '2026-12-14', time: '08:00' }, initial: { ...remembered, method: 'card' } },
 };
 export const FaltaFoto: Story = {
   name: 'La API no guardó la foto',

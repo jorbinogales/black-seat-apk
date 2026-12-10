@@ -39,10 +39,6 @@ export interface ConfirmValues {
   centerId: string;
   /** Personal Washing (where) and Towing (delivery). */
   address: AddressDraft;
-  /** Towing only. Lot and code are per pickup, so they are never remembered. */
-  yardId: string;
-  lot: string;
-  code: string;
   method: PayChoice;
 }
 
@@ -54,7 +50,7 @@ export interface BookingDraft extends ConfirmValues {
   time: string;
 }
 
-export const emptyConfirmValues: ConfirmValues = { photo: '', centerId: '', address: { line1: '', city: '', zip: '' }, yardId: '', lot: '', code: '', method: 'cash' };
+export const emptyConfirmValues: ConfirmValues = { photo: '', centerId: '', address: { line1: '', city: '', zip: '' }, method: 'cash' };
 
 
 /** Which required fields of "Confirmar" are still empty or invalid (client-side; the API has the last word). */
@@ -65,9 +61,6 @@ export function missingFields(d: Pick<BookingDraft, 'unit'> & ConfirmValues) {
     centerId: d.unit === 'detailing' && !d.centerId,
     // Map-only: a place counts once the map or the search resolved it to a street (city/ZIP may be missing).
     line1: where && !d.address.line1.trim(),
-    yardId: d.unit === 'towing' && !d.yardId,
-    lot: d.unit === 'towing' && !d.lot.trim(),
-    code: d.unit === 'towing' && !d.code.trim(),
   };
 }
 
@@ -91,29 +84,28 @@ export function toCreateBody(d: BookingDraft): CreateBookingInput | null {
     // ponytail: state fixed to FL (the service area is South Florida); add a field if the area grows.
     // TODO(api): the API still requires city and a 5-digit zip; the map may not resolve them (send lat/lng instead).
     body.address = { line1: d.address.line1.trim(), city: d.address.city.trim(), state: 'FL', zip: d.address.zip.trim(), ...(d.address.lat !== undefined && d.address.lng !== undefined && { lat: d.address.lat, lng: d.address.lng }) };
-    if (d.unit === 'towing') body.auction = { yardId: d.yardId, lot: d.lot.trim(), code: d.code.trim() };
+    // TODO(api): Towing no longer asks for the auction (yard, lot, code); the API still requires `auction` for towing.
   }
   return body;
 }
 
 // ── Remembered between bookings (this device only) ───────────────────────────
 const MEMORY_KEY = 'bs-last-booking';
-type Remembered = Omit<ConfirmValues, 'lot' | 'code'>;
+type Remembered = ConfirmValues;
 
-/** What the last booking used, to prefill "Confirmar". Lot and pickup code are never stored (per pickup, and the code is a gate pass). */
+/** What the last booking used, to prefill "Confirmar". */
 export function recallConfirmValues(): ConfirmValues {
   try {
     const saved = JSON.parse(localStorage.getItem(MEMORY_KEY) ?? '{}') as Partial<Remembered>;
-    return { ...emptyConfirmValues, ...saved, address: { ...emptyConfirmValues.address, ...saved.address }, lot: '', code: '' };
+    return { ...emptyConfirmValues, ...saved, address: { ...emptyConfirmValues.address, ...saved.address } };
   } catch {
     return emptyConfirmValues;
   }
 }
 
 export function rememberConfirmValues(v: ConfirmValues) {
-  const { lot: _lot, code: _code, ...keep } = v;
   try {
-    localStorage.setItem(MEMORY_KEY, JSON.stringify(keep satisfies Remembered));
+    localStorage.setItem(MEMORY_KEY, JSON.stringify(v satisfies Remembered));
   } catch {
     /* private mode: just not remembered */
   }

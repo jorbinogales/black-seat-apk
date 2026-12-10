@@ -1,14 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AddressPicker, type AddressValue } from '../components/address/AddressPicker/AddressPicker';
 import { LazyOsmMap } from '../components/address/OsmMap/LazyOsmMap';
+import { Button } from '../components/actions/Button/Button';
+import { BottomSheet } from '../components/overlays/BottomSheet/BottomSheet';
 import { useT } from '../i18n/locale';
 import { openLocationSettings, useCurrentPosition } from './geo';
 
-/** True inside the Android app, where the system location settings can be opened. */
-const native = typeof window !== 'undefined' && 'BsNative' in window;
 import { MIAMI, reversePlace, searchPlaces, type LatLng, type Place } from './osm';
 
-const messages = { es: { map: 'Mapa para elegir dónde es el servicio' }, en: { map: 'Map to choose where the service takes place' } };
+const messages = {
+  es: {
+    map: 'Mapa para elegir dónde es el servicio',
+    offTitle: 'Activa tu ubicación',
+    off: 'Para reservar necesitamos saber dónde estás. Activa la ubicación del teléfono y vuelve a la app.',
+    turnOn: 'Activar ubicación',
+  },
+  en: {
+    map: 'Map to choose where the service takes place',
+    offTitle: 'Turn on your location',
+    off: 'To book we need to know where you are. Turn on the phone location and come back to the app.',
+    turnOn: 'Turn on location',
+  },
+};
 
 const SEARCH_DEBOUNCE_MS = 450; // the public geocoder is fair-use: never one request per keystroke
 const SAME_PLACE_M = 150;
@@ -122,13 +135,37 @@ export function ConnectedAddressPicker({ value, onChange, error }: ConnectedAddr
     geo.request();
   };
 
+  // Phone location off (Android app): a blocking sheet before the map. It closes by itself once location is back on.
+  if (geo.status === 'off')
+    return (
+      <BottomSheet
+        open
+        dismissible={false}
+        onClose={() => {}}
+        title={t.offTitle}
+        description={t.off}
+        actions={
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
+            onClick={() => {
+              touched.current = false;
+              openLocationSettings();
+            }}
+          >
+            {t.turnOn}
+          </Button>
+        }
+      />
+    );
+
   return (
     <AddressPicker
       value={value}
       error={error}
       status={geo.status}
       onUseMyLocation={useMyLocation}
-      onTurnOnLocation={native ? () => ((touched.current = false), openLocationSettings()) : undefined}
       resolving={resolving}
       onChange={(patch) => {
         touched.current = true;
