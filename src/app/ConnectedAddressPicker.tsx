@@ -2,7 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AddressPicker, type AddressValue } from '../components/address/AddressPicker/AddressPicker';
 import { LazyOsmMap } from '../components/address/OsmMap/LazyOsmMap';
 import { useT } from '../i18n/locale';
-import { useCurrentPosition } from './geo';
+import { openLocationSettings, useCurrentPosition } from './geo';
+
+/** True inside the Android app, where the system location settings can be opened. */
+const native = typeof window !== 'undefined' && 'BsNative' in window;
 import { MIAMI, reversePlace, searchPlaces, type LatLng, type Place } from './osm';
 
 const messages = { es: { map: 'Mapa para elegir dónde es el servicio' }, en: { map: 'Map to choose where the service takes place' } };
@@ -125,6 +128,7 @@ export function ConnectedAddressPicker({ value, onChange, error }: ConnectedAddr
       error={error}
       status={geo.status}
       onUseMyLocation={useMyLocation}
+      onTurnOnLocation={native ? () => ((touched.current = false), openLocationSettings()) : undefined}
       resolving={resolving}
       onChange={(patch) => {
         touched.current = true;

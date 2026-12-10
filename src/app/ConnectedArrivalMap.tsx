@@ -33,7 +33,7 @@ export function ConnectedArrivalMap({ destination, mode }: ConnectedArrivalMapPr
       origin={mode === 'directions' ? geo.position : null}
       route={route?.route}
       routeState={locating ? 'loading' : (route?.state ?? 'idle')}
-      locationProblem={geo.status === 'denied' || geo.status === 'unavailable' ? geo.status : undefined}
+      locationProblem={geo.status === 'denied' ? 'denied' : geo.status === 'unavailable' || geo.status === 'off' ? 'unavailable' : undefined}
     />
   );
 }

@@ -42,6 +42,8 @@ export interface AddressPickerProps {
   status: LocationStatus;
   /** "Usar mi ubicación". */
   onUseMyLocation: () => void;
+  /** Opens the system location settings when the phone's location is off (Android app). */
+  onTurnOnLocation?: () => void;
   /** The pin was moved and the street under it is being looked up. */
   resolving?: boolean;
   /** Map block (`OsmMap` with the center pin). Omit it and the form works alone. */
@@ -70,6 +72,9 @@ const messages = {
     none: 'Sin resultados. Prueba con otra calle o mueve el mapa.',
     searchFailed: 'No pudimos buscar ahora. Mueve el mapa hasta tu dirección.',
     locating: 'Buscando tu ubicación…',
+    offTitle: 'La ubicación del teléfono está apagada',
+    off: 'Actívala para usar tu ubicación actual, o mueve el mapa hasta tu dirección.',
+    turnOn: 'Activar ubicación',
     deniedTitle: 'Sin permiso de ubicación',
     denied: 'Para usar tu ubicación actual, actívala en los ajustes del teléfono. Mientras tanto, busca tu dirección o muévete en el mapa.',
     unavailableTitle: 'No pudimos obtener tu ubicación',
@@ -90,6 +95,9 @@ const messages = {
     none: 'No results. Try another street or move the map.',
     searchFailed: "We couldn't search right now. Move the map to your address.",
     locating: 'Finding your location…',
+    offTitle: "The phone's location is off",
+    off: 'Turn it on to use your current location, or move the map to your address.',
+    turnOn: 'Turn on location',
     deniedTitle: 'Location permission is off',
     denied: 'To use your current location, turn it on in the phone settings. Meanwhile, search for your address or move the map.',
     unavailableTitle: "We couldn't get your location",
@@ -109,24 +117,13 @@ const messages = {
  * another address. No typed fields: the map and the search are the only way in. Presentational: the app wires
  * the permission, the map and the geocoder (`ConnectedAddressPicker`).
  */
-export function AddressPicker({ value, error, status, onUseMyLocation, resolving = false, map, mapUnavailable = false, search }: AddressPickerProps) {
+export function AddressPicker({ value, error, status, onUseMyLocation, onTurnOnLocation, resolving = false, map, mapUnavailable = false, search }: AddressPickerProps) {
   const t = useT(messages);
   const q = search?.query.trim() ?? '';
   const settled = search && q.length >= 3 && !search.busy;
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      {status === 'denied' && (
-        <InlineAlert severity="warning" title={t.deniedTitle}>
-          {t.denied}
-        </InlineAlert>
-      )}
-      {status === 'unavailable' && (
-        <InlineAlert severity="info" title={t.unavailableTitle}>
-          {t.unavailable}
-        </InlineAlert>
-      )}
-
       {search && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <TextField label={t.searchLabel} placeholder={t.searchPlaceholder} value={search.query} onChange={(e) => search.onQuery(e.target.value)} startIcon={<SearchRounded aria-hidden />} clearable onClear={() => search.onQuery('')} autoComplete="off" slotProps={{ htmlInput: { enterKeyHint: 'search' } }} />
@@ -176,6 +173,32 @@ export function AddressPicker({ value, error, status, onUseMyLocation, resolving
           {status === 'locating' ? t.locating : t.useMine}
         </Button>
       </Box>
+
+      {status === 'off' && (
+        <InlineAlert
+          severity="warning"
+          title={t.offTitle}
+          action={
+            onTurnOnLocation && (
+              <Button variant="quiet" size="sm" onClick={onTurnOnLocation}>
+                {t.turnOn}
+              </Button>
+            )
+          }
+        >
+          {t.off}
+        </InlineAlert>
+      )}
+      {status === 'denied' && (
+        <InlineAlert severity="warning" title={t.deniedTitle}>
+          {t.denied}
+        </InlineAlert>
+      )}
+      {status === 'unavailable' && (
+        <InlineAlert severity="info" title={t.unavailableTitle}>
+          {t.unavailable}
+        </InlineAlert>
+      )}
 
       {(value.line1 || resolving) && (
         <Card variant="filled">
