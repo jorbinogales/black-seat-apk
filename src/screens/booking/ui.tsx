@@ -7,8 +7,8 @@ import { bs } from '../../theme/theme';
 
 export { IconBubble, ScreenBody, ScreenRoot } from '../profile/ui';
 
-/** Top bar of the booking flow: back, title and the compact "Paso N de 3" progress (Paquete → Cuándo → Confirmar). */
-export function BookingTopBar({ title, step, onBack, actions }: { title: ReactNode; step: 0 | 1 | 2; onBack?: () => void; actions?: ReactNode }) {
+/** Top bar of the booking flow: back, title and the compact "Paso N de 3" progress (Paquete → Cuándo → Vehículo → Ubicación → Pago). */
+export function BookingTopBar({ title, step, onBack, actions }: { title: ReactNode; step: 0 | 1 | 2 | 3 | 4; onBack?: () => void; actions?: ReactNode }) {
   const steps = useBookingSteps();
   const nav = useNav();
   return (

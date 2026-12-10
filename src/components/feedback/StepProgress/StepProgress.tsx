@@ -31,7 +31,9 @@ const messages = {
     now: 'paso actual',
     package: 'Paquete',
     when: 'Cuándo',
-    confirm: 'Confirmar',
+    photo: 'Vehículo',
+    place: 'Ubicación',
+    pay: 'Pago',
   },
   en: {
     nav: 'Booking progress',
@@ -40,7 +42,9 @@ const messages = {
     now: 'current step',
     package: 'Package',
     when: 'When',
-    confirm: 'Confirm',
+    photo: 'Vehicle',
+    place: 'Location',
+    pay: 'Payment',
   },
 };
 
@@ -50,7 +54,9 @@ export function useBookingSteps(): Step[] {
   return [
     { id: 'package', label: t.package },
     { id: 'when', label: t.when },
-    { id: 'confirm', label: t.confirm },
+    { id: 'photo', label: t.photo },
+    { id: 'place', label: t.place },
+    { id: 'pay', label: t.pay },
   ];
 }
 

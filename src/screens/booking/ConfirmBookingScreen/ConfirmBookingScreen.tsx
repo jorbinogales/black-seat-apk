@@ -1,7 +1,7 @@
 import PlaceOutlined from '@mui/icons-material/PlaceOutlined';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { useState, type ComponentType, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { emptyConfirmValues, missingFields, recallConfirmValues, type ConfirmValues } from '../../../app/bookingModel';
 import { useCatalog } from '../../../app/catalog';
 import { ConnectedAddressPicker, type ConnectedAddressPickerProps } from '../../../app/ConnectedAddressPicker';
@@ -25,6 +25,8 @@ import { BookingTopBar, ScreenBody, ScreenRoot } from '../ui';
 const messages = {
   es: {
     title: 'Confirmar',
+    titles: ['Tu vehículo', 'Ubicación', 'Cómo pagas'],
+    next: 'Continuar',
     now: 'Ahora mismo, lo antes posible',
     vehicle: 'Tu vehículo',
     photo: 'Foto del vehículo',
@@ -40,13 +42,15 @@ const messages = {
     priceFrom: 'El precio final puede variar según la distancia y el estado del vehículo.',
     confirm: 'Confirmar reserva',
     fixTitle: 'Falta un dato',
-    fix: 'Completa los campos marcados para confirmar.',
+    fix: 'Completa los campos marcados para continuar.',
     errPhoto: 'Toma una foto del vehículo.',
     errRequired: 'Completa este campo.',
     errPlace: 'Elige en el mapa dónde te atendemos.',
   },
   en: {
     title: 'Confirm',
+    titles: ['Your vehicle', 'Location', 'How you pay'],
+    next: 'Continue',
     now: 'Right now, as soon as possible',
     vehicle: 'Your vehicle',
     photo: 'Vehicle photo',
@@ -62,7 +66,7 @@ const messages = {
     priceFrom: 'The final price may vary with distance and vehicle condition.',
     confirm: 'Confirm booking',
     fixTitle: 'Something is missing',
-    fix: 'Fill in the marked fields to confirm.',
+    fix: 'Fill in the marked fields to continue.',
     errPhoto: 'Take a photo of the vehicle.',
     errRequired: 'Fill in this field.',
     errPlace: 'Choose on the map where we should go.',
@@ -95,8 +99,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** Sub-steps of this screen, after Paquete and Cuándo: the photo, then where, then how to pay and confirm. */
+const parts = [['photo'], ['centerId', 'line1'], []] as const;
+
 /**
- * Paso 3 de 3, one screen: the vehicle photo, where, how to pay, total and "Confirmar reserva".
+ * Pasos 3, 4 y 5: the vehicle photo, then where (map or center), then how to pay, total and "Confirmar reserva".
+ * One route with an inner step, so going back keeps what was filled in.
  * Everything the last booking used comes prefilled, so a returning customer only taps the button.
  */
 export function ConfirmBookingScreen({ params: given, initial, onConfirm, confirming = false, alert, addressPicker: AddressPicker = ConnectedAddressPicker }: ConfirmBookingScreenProps) {
@@ -115,6 +123,18 @@ export function ConfirmBookingScreen({ params: given, initial, onConfirm, confir
     return { ...emptyConfirmValues, ...start, centerId };
   });
   const [submitted, setSubmitted] = useState(false);
+  const [part, setPart] = useState(0);
+  const prev = () => (setSubmitted(false), setPart((p) => p - 1));
+  // Android back walks the inner steps before leaving the screen.
+  useEffect(() => {
+    if (part === 0) return;
+    const w = window as Window & { bsBack?: () => boolean };
+    const outer = w.bsBack;
+    w.bsBack = () => (prev(), true);
+    return () => {
+      w.bsBack = outer;
+    };
+  }, [part]);
   const set = (patch: Partial<ConfirmValues>) => setV((cur) => ({ ...cur, ...patch }));
   /** Fields, coordinates, or both; `undefined` removes a coordinate. */
   const setAddress = (patch: Partial<ConfirmValues['address']>) => setV((cur) => ({ ...cur, address: { ...cur.address, ...patch } }));
@@ -125,15 +145,21 @@ export function ConfirmBookingScreen({ params: given, initial, onConfirm, confir
   const time = params.time ? formatSlotTime(params.time, locale) : '';
   const center = centers.find((c) => c.id === v.centerId);
 
+  const partMissing = parts[part].some((k) => missing[k as keyof typeof missing]);
   const confirm = () => {
     setSubmitted(true);
+    if (part < 2) {
+      if (partMissing) return;
+      setSubmitted(false);
+      return setPart(part + 1);
+    }
     if (Object.values(missing).some(Boolean)) return;
     onConfirm?.(v);
   };
 
   return (
     <ScreenRoot>
-      <BookingTopBar title={t.title} step={2} />
+      <BookingTopBar title={t.titles[part]} step={(part + 2) as 2 | 3 | 4} onBack={part > 0 ? prev : undefined} />
       <ScreenBody gap={7} sx={{ flex: 1 }}>
         {pkg && (
           <Card variant="filled">
@@ -151,17 +177,19 @@ export function ConfirmBookingScreen({ params: given, initial, onConfirm, confir
             {alert.message}
           </InlineAlert>
         )}
-        {submitted && !alert && Object.values(missing).some(Boolean) && (
+        {submitted && !alert && partMissing && (
           <InlineAlert severity="error" title={t.fixTitle}>
             {t.fix}
           </InlineAlert>
         )}
 
+        {part === 0 && (
         <Section title={t.vehicle}>
           <PhotoField label={t.photo} hint={t.photoHint} value={v.photo} onChange={(photo) => set({ photo })} error={err('photo', t.errPhoto)} />
         </Section>
+        )}
 
-        {unit === 'detailing' ? (
+        {part === 1 && (unit === 'detailing' ? (
           <Section title={t.center}>
             {centers.length > 1 && <Select label={t.center} hideLabel value={v.centerId} onChange={(centerId) => set({ centerId })} options={centers.map((c) => ({ value: c.id, label: c.name }))} error={err('centerId')} />}
             {center && (
@@ -178,9 +206,9 @@ export function ConfirmBookingScreen({ params: given, initial, onConfirm, confir
           <Section title={t.where[unit]}>
             <AddressPicker value={v.address} onChange={setAddress} error={err('line1', t.errPlace)} />
           </Section>
-        )}
+        ))}
 
-
+        {part === 2 && (
         <RadioGroup
           label={t.pay}
           value={v.method}
@@ -190,7 +218,8 @@ export function ConfirmBookingScreen({ params: given, initial, onConfirm, confir
             { value: 'cash', label: t.cash, description: t.cashHint },
           ]}
         />
-        {pkg?.priceFrom && (
+        )}
+        {part === 2 && pkg?.priceFrom && (
           <Typography variant="caption" sx={{ color: bs.text.secondary }}>
             {t.priceFrom}
           </Typography>
@@ -209,7 +238,7 @@ export function ConfirmBookingScreen({ params: given, initial, onConfirm, confir
         }
       >
         <Button loading={confirming} onClick={confirm}>
-          {t.confirm}
+          {part < 2 ? t.next : t.confirm}
         </Button>
       </BottomActionBar>
     </ScreenRoot>
