@@ -5,11 +5,9 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 import type { PaymentMethod, PriceLine } from '../../domain/booking';
-import type { PaymentStatus } from '../../domain/status';
 import { useLocale, useT } from '../../i18n/locale';
 import { AmountBreakdown } from '../../components/data-display/AmountBreakdown/AmountBreakdown';
 import { IdentifierBlock } from '../../components/data-display/IdentifierBlock/IdentifierBlock';
-import { StatusBadge } from '../../components/data-display/StatusBadge/StatusBadge';
 import { KeyValue, KeyValueList } from '../../components/layout/KeyValue/KeyValue';
 import { RadioGroup } from '../../components/selection/Radio/Radio';
 import { bs } from '../../theme/theme';
@@ -23,7 +21,6 @@ export interface PaymentPanelProps {
   onChange?: (id: string) => void;
   lines: PriceLine[];
   total: number;
-  status: PaymentStatus;
   /** Payment reference ("PAY-9F4K2L"), once it exists. */
   reference?: string;
   /**
@@ -55,7 +52,6 @@ const messages = {
     receipt: 'Comprobante',
     paidWith: 'Método',
     issued: 'Emitido',
-    status: 'Estado del pago',
     pendingRef: 'La referencia aparece cuando el pago se procesa.',
   },
   en: {
@@ -75,7 +71,6 @@ const messages = {
     receipt: 'Receipt',
     paidWith: 'Method',
     issued: 'Issued',
-    status: 'Payment status',
     pendingRef: 'The reference appears once the payment is processed.',
   },
 };
@@ -93,7 +88,7 @@ const Slot = ({ label }: { label: string }) => (
  * Payment step and receipt in one component. For online methods the card fields belong to the payment provider:
  * the container is clearly labeled secure and never contains raw card inputs of our own.
  */
-export function PaymentPanel({ methods, value, onChange, lines, total, status, reference, mode = 'checkout', issuedAt, secureFields }: PaymentPanelProps) {
+export function PaymentPanel({ methods, value, onChange, lines, total, reference, mode = 'checkout', issuedAt, secureFields }: PaymentPanelProps) {
   const t = useT(messages);
   const locale = useLocale();
   const selected = methods.find((m) => m.id === value);
@@ -102,12 +97,9 @@ export function PaymentPanel({ methods, value, onChange, lines, total, status, r
   if (mode === 'receipt') {
     return (
       <Box component="section" aria-label={t.receipt} sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3, flexWrap: 'wrap' }}>
-          <Typography variant="h3" component="h2">
-            {t.receipt}
-          </Typography>
-          <StatusBadge dimension="payment" status={status} />
-        </Box>
+        <Typography variant="h3" component="h2">
+          {t.receipt}
+        </Typography>
         {reference ? <IdentifierBlock label={t.reference} value={reference} size="lg" /> : <Typography variant="body2" sx={{ color: bs.text.secondary }}>{t.pendingRef}</Typography>}
         <KeyValueList aligned>
           {selected && <KeyValue icon={<CreditCardOutlined />} label={t.paidWith} value={`${selected.label[locale]}${selected.detail ? ` · ${selected.detail[locale]}` : ''}`} />}

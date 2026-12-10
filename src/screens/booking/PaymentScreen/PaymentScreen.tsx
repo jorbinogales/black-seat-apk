@@ -51,7 +51,7 @@ export function PaymentScreen({ booking, secureFields, alert, paying = false, di
             {alert.message}
           </InlineAlert>
         )}
-        <PaymentPanel methods={[card]} value={card.id} lines={b.lines} total={b.total} status={b.payment.status} secureFields={secureFields} />
+        <PaymentPanel methods={[card]} value={card.id} lines={b.lines} total={b.total} secureFields={secureFields} />
       </ScreenBody>
       <BottomActionBar>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%' }}>

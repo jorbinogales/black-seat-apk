@@ -7,7 +7,6 @@ import { formatDistance, formatDuration, mapsLink, type LatLng, type Route } fro
 import { useT } from '../../../i18n/locale';
 import { bs } from '../../../theme/theme';
 import { Button } from '../../actions/Button/Button';
-import { Link } from '../../actions/Link/Link';
 import { LazyOsmMap } from '../OsmMap/LazyOsmMap';
 
 export interface ArrivalMapProps {
@@ -37,8 +36,6 @@ const messages = {
     unavailable: 'No pudimos obtener tu ubicación para dibujar la ruta.',
     open: 'Abrir en mi app de mapas',
     noMap: 'El mapa no está disponible ahora.',
-    credit: 'Mapa y rutas',
-    copyright: '© OpenStreetMap contributors',
     here: 'Tu ubicación',
   },
   en: {
@@ -52,8 +49,6 @@ const messages = {
     unavailable: "We couldn't get your location to draw the route.",
     open: 'Open in my maps app',
     noMap: 'The map is not available right now.',
-    credit: 'Map and routes',
-    copyright: '© OpenStreetMap contributors',
     here: 'Your location',
   },
 };
@@ -106,12 +101,6 @@ export function ArrivalMap({ destination, origin, mode, route, routeState = 'idl
           {t.open}
         </Button>
       </Box>
-      <Typography variant="caption" sx={{ color: bs.text.secondary }}>
-        {t.credit}:{' '}
-        <Link variant="inline" size="sm" href="https://www.openstreetmap.org/copyright" external>
-          {t.copyright}
-        </Link>
-      </Typography>
     </Box>
   );
 }

@@ -10,7 +10,6 @@ import { auctionLabel, formatDateLong } from '../../../blacksix/shared/format';
 import { BottomActionBar } from '../../../components/actions/BottomActionBar/BottomActionBar';
 import { Button } from '../../../components/actions/Button/Button';
 import { formatAddress } from '../../../components/address/LocationCard/LocationCard';
-import { StatusBadge } from '../../../components/data-display/StatusBadge/StatusBadge';
 import { formatSlotTime } from '../../../components/date-time/TimeSlot/TimeSlot';
 import { KeyValue, KeyValueList } from '../../../components/layout/KeyValue/KeyValue';
 import { Media } from '../../../components/layout/Media/Media';
@@ -83,10 +82,6 @@ export function BookingDetailScreen({ booking, onPay, arrivalMap: Arrival = Conn
     <ScreenRoot>
       <TopBar title={t.title} subtitle={b.id} onBack={nav.back} />
       <ScreenBody gap={7} sx={{ flex: 1 }}>
-        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }} aria-label={t.status} role="group">
-          <StatusBadge dimension="booking" status={b.status} />
-          {b.status !== 'cancelled' && <StatusBadge dimension="assignment" status={b.assignment.status} long />}
-        </Box>
         <KeyValueList>
           <KeyValue label={t.service} value={`${unitMeta[b.unit].name} · ${b.package.name[locale]}`} />
           <KeyValue label={t.when} value={`${formatDateLong(b.date, locale)} · ${formatSlotTime(b.time, locale)}`} />
@@ -101,13 +96,11 @@ export function BookingDetailScreen({ booking, onPay, arrivalMap: Arrival = Conn
             <Typography variant="label" component="h2" sx={{ color: bs.text.secondary }}>
               {t.vehicle}
             </Typography>
-            <Box sx={{ maxWidth: 280 }}>
-              <Media src={b.vehiclePhoto} alt={t.vehiclePhoto} ratio="4:3" radius="lg" />
-            </Box>
+            <Media src={b.vehiclePhoto} alt={t.vehiclePhoto} ratio="4:3" radius="lg" />
           </Box>
         )}
         {destination && <Arrival destination={destination} mode={b.center ? 'directions' : 'place'} />}
-        <PaymentPanel mode="receipt" methods={[b.paymentMethod]} value={b.paymentMethod.id} lines={b.lines} total={b.total} status={b.payment.status} reference={b.payment.reference} />
+        <PaymentPanel mode="receipt" methods={[b.paymentMethod]} value={b.paymentMethod.id} lines={b.lines} total={b.total} reference={b.payment.reference} />
       </ScreenBody>
       {payable && onPay && (
         <BottomActionBar>

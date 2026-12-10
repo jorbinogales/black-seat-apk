@@ -11,11 +11,11 @@ import { PaymentPanel } from './PaymentPanel';
 const pending = getBookingDetail('BS-24117');
 const receipt = getReceipt('BS-24090')!;
 
-function Checkout({ initial = 'pm-card', status = 'pending' as const, reference }: { initial?: string; status?: 'pending' | 'failed' | 'paid'; reference?: string }) {
+function Checkout({ initial = 'pm-card', reference }: { initial?: string; reference?: string }) {
   const [value, setValue] = useState(initial);
   return (
     <Box sx={{ width: 390, maxWidth: '100%' }}>
-      <PaymentPanel methods={paymentMethods} value={value} onChange={setValue} lines={pending.lines} total={pending.total} status={status} reference={reference} />
+      <PaymentPanel methods={paymentMethods} value={value} onChange={setValue} lines={pending.lines} total={pending.total} reference={reference} />
     </Box>
   );
 }
@@ -63,10 +63,10 @@ export const States: Story = {
           <Checkout initial="pm-zelle" />
         </Specimen>
         <Specimen label={`${l.error} · pago fallido`} direction="column" align="stretch">
-          <Checkout status="failed" />
+          <Checkout />
         </Specimen>
         <Specimen label="Pagado con referencia / Paid with reference" direction="column" align="stretch">
-          <Checkout status="paid" reference="PAY-9F4K2L" />
+          <Checkout reference="PAY-9F4K2L" />
         </Specimen>
       </Showcase>
     );
@@ -81,10 +81,10 @@ export const BusinessExample: Story = {
     return (
       <Showcase maxWidth={390}>
         <Specimen label={`${l.businessExample} · Comprobante (BS-24090, Personal Washing)`} direction="column" align="stretch">
-          <PaymentPanel mode="receipt" methods={paymentMethods} value={receipt.methodId} lines={receipt.lines} total={receipt.total} status={receipt.status} reference={receipt.reference} issuedAt={receipt.issuedAt} />
+          <PaymentPanel mode="receipt" methods={paymentMethods} value={receipt.methodId} lines={receipt.lines} total={receipt.total} reference={receipt.reference} issuedAt={receipt.issuedAt} />
         </Specimen>
         <Specimen label="Comprobante con pago pendiente / Pending receipt" direction="column" align="stretch">
-          <PaymentPanel mode="receipt" methods={paymentMethods} value={pending.payment.methodId} lines={pending.lines} total={pending.total} status="pending" />
+          <PaymentPanel mode="receipt" methods={paymentMethods} value={pending.payment.methodId} lines={pending.lines} total={pending.total} />
         </Specimen>
       </Showcase>
     );
